@@ -110,7 +110,45 @@ This tool turns all three into one query flow with one answer. The side-effect �
 
 ---
 
-## Design direction (v0.3 — cinematic command-center)
+## Design direction (v0.4 — editorial paper)
+
+v0.3 went dark and cinematic. Strong, but aimed at a reviewer; non-technical
+stakeholders found it intimidating. v0.4 pivots to a **white / warm-paper
+editorial** system that reads like a premium magazine — not a Tailwind starter,
+not a dashboard. Copy is simplified throughout so a non-technical reader
+understands every section without jargon.
+
+### What changed from v0.3
+- Canvas: obsidian → warm paper (`#FAFAF5`). Never pure white (harsh).
+- Ink: ink-white on dark → near-black (`#0C0C0C`) on paper.
+- Signature accent: kept copper (`#A85D1F`) — deeper to read on white.
+- Semantic signals: same family (teal / red / forest / ochre / slate) but
+  at light-theme saturation.
+- Removed all dark-theme glow shadows. Light theme earns drama from
+  typography and color, not effects.
+- Copy simplified: "RAG answer" → "grounded draft," "LogReg" → "small helper
+  AI," "LLM zero-shot" → "big general AI," "top-k evidence" → "past cases to
+  look up," "correlation_id" → "reference code," etc.
+
+### v0.4 palette (art-directed editorial)
+
+| Role | Colour | Hex |
+|---|---|---|
+| Canvas | Warm paper | `#FAFAF5` |
+| Canvas (deep) | Cream | `#F4F2EA` |
+| Surface | Pure white | `#FFFFFF` |
+| Ink (headline) | Near-black | `#0C0C0C` |
+| Body | | `#1F1F1F` |
+| Signature accent | Deep copper | `#A85D1F` |
+| Evidence signal | Deep teal | `#0F6773` |
+| Urgency signal | Deep red | `#9F1D1D` |
+| Verdict signal | Deep forest | `#1F4332` |
+| Caution | Ochre | `#92661F` |
+| Offline | Slate | `#6B7280` |
+
+Full token set in [frontend/src/styles/tokens.css](frontend/src/styles/tokens.css).
+
+## Design direction (v0.3 — cinematic command-center, archived)
 
 The first redesign pass (v0.2) was editorial — cream panels, warm ink, tasteful
 but ultimately "academic dashboard" energy. **That direction is dead.** v0.3 is
@@ -357,6 +395,26 @@ This is **exactly** the honesty the brief demands. When a reviewer asks "is your
 | "Why no dark-mode toggle?" | Design uses a dark/light rhythm in-page; a runtime toggle adds a full second theme to maintain without a clear user need. Documented as future work. |
 
 ---
+
+## What changed in v0.4 — file by file
+
+Every component CSS rewritten for paper/ink. Copy simplified for non-technical readers.
+Backend untouched. Full list of files: [tokens.css], [globals.css], [AppShell],
+[BackgroundFX], [Hero], [StakesCounter], [DecisionPath], [QueryComposer],
+[EvidencePanel], [AnswerDuel], [UrgencyGauges], [TheMath], [VerdictStamp],
+[LoadingState], [EmptyState], [ErrorState], [ReceiptsDrawer], [CopyButton],
+[Gauge], [BarCompare].
+
+**Key label changes (non-technical reader):**
+- "RAG answer" / "Non-RAG answer" → "Grounded draft" / "Plain draft"
+- "LogReg baseline" → "Small helper AI"
+- "LLM zero-shot" → "Big general AI"
+- "top-k evidence" → "past cases to look up"
+- "grounded / ungrounded" → "uses past cases / no strong match"
+- "L2 distance on TF-IDF" → "How close the top match is (0 = identical wording)"
+- "correlation ID" → "reference code"
+- "malformed" status → "bad reply"
+- "status=unavailable" → "The big AI is offline"
 
 ## What changed in v0.3 — file by file
 

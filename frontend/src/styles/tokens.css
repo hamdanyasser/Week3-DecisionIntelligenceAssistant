@@ -1,75 +1,68 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 /*
- * Cinematic command-center palette.
+ * Editorial paper palette.
  *
- * Backgrounds: obsidian → charcoal navy → graphite gradient.
- * Accents: copper / amber as product identity (used sparingly).
- * Semantic signals: cyan = evidence, sage = trust, vermilion = urgency,
- *                   ochre = caution, slate = unavailable.
- * Text: warm ink-white against dark; deep ink against rare porcelain.
+ * Canvas is always warm off-white (never #FFFFFF — pure white reads harsh and
+ * "Tailwind starter"). Ink is near-black, not pure. Signature accent is a
+ * deep copper (#A85D1F) — warm, editorial, not generic-tech. Semantic signals
+ * (teal / red / forest / ochre / slate) are strictly one-job-each and chosen
+ * to carry on white without glow tricks.
  */
 
 :root {
   /* Canvas */
-  --obsidian: #080b10;
-  --obsidian-2: #0c1119;
-  --charcoal: #101722;
-  --graphite: #1b2430;
-  --graphite-2: #242f3e;
+  --paper: #FAFAF5;
+  --paper-2: #F4F2EA;
+  --paper-3: #EDEAE0;
+  --surface: #FFFFFF;
+  --surface-alt: #FBF9F3;
 
-  /* Surfaces */
-  --surface-0: rgba(8, 11, 16, 0.94);
-  --surface-1: rgba(16, 23, 34, 0.86);
-  --surface-2: rgba(27, 36, 48, 0.78);
-  --surface-3: rgba(36, 47, 62, 0.7);
-  --surface-raised: rgba(255, 255, 255, 0.04);
-  --surface-raised-2: rgba(255, 255, 255, 0.07);
+  /* Ink */
+  --ink: #0C0C0C;
+  --body: #1F1F1F;
+  --dim: #4B5563;
+  --mute: #6B7280;
+  --faint: #9CA3AF;
 
-  /* Porcelain (used only where evidence needs warm contrast) */
-  --porcelain: #f7f1e8;
-  --porcelain-2: #ece2d2;
-  --sandstone: #e7d8c3;
+  /* Hairlines */
+  --line: rgba(12, 12, 12, 0.08);
+  --line-strong: rgba(12, 12, 12, 0.14);
+  --line-copper: rgba(168, 93, 31, 0.26);
+  --line-teal: rgba(15, 103, 115, 0.24);
+  --line-red: rgba(159, 29, 29, 0.22);
+  --line-forest: rgba(31, 67, 50, 0.22);
+  --line-ochre: rgba(146, 102, 31, 0.22);
 
-  /* Lines */
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.14);
-  --line-copper: rgba(184, 106, 58, 0.34);
-  --line-cyan: rgba(120, 199, 214, 0.32);
-  --line-sage: rgba(111, 175, 138, 0.32);
-  --line-vermilion: rgba(216, 74, 58, 0.36);
+  /* Signature */
+  --copper: #A85D1F;
+  --copper-deep: #7B4214;
+  --copper-soft: #E8B88A;
+  --copper-pale: #F5E6D3;
 
-  /* Signature accent — copper / amber */
-  --copper: #b86a3a;
-  --copper-bright: #d08456;
-  --amber: #e0a458;
-  --amber-soft: #f3c98a;
-  --bronze-deep: #7a4b2b;
+  /* Signals */
+  --teal: #0F6773;
+  --teal-deep: #074953;
+  --teal-pale: #E3EEF0;
 
-  /* Semantic signals */
-  --cyan: #78c7d6;
-  --cyan-deep: #3e8fa2;
-  --sage: #6faf8a;
-  --sage-deep: #3f7b5c;
-  --vermilion: #d84a3a;
-  --vermilion-deep: #9a2c21;
-  --ochre: #c9973f;
-  --slate: #7b8794;
+  --red: #9F1D1D;
+  --red-deep: #7A0F0F;
+  --red-pale: #F7E4E4;
 
-  /* Text */
-  --text-hi: #f8f4ed;
-  --text: #e4e1d9;
-  --text-dim: #a8b0ba;
-  --text-mute: #6c7683;
-  --text-on-light: #111827;
+  --forest: #1F4332;
+  --forest-deep: #0F2A1E;
+  --forest-pale: #E3ECE7;
 
-  /* Shadows */
-  --shadow-deep: 0 34px 88px rgba(0, 0, 0, 0.46);
-  --shadow-soft: 0 18px 42px rgba(0, 0, 0, 0.28);
-  --shadow-copper: 0 18px 48px rgba(184, 106, 58, 0.16);
-  --shadow-cyan: 0 18px 48px rgba(120, 199, 214, 0.18);
-  --shadow-sage: 0 22px 52px rgba(111, 175, 138, 0.22);
-  --shadow-vermilion: 0 22px 52px rgba(216, 74, 58, 0.22);
+  --ochre: #92661F;
+  --ochre-pale: #F3EAD7;
+
+  --slate: #6B7280;
+  --slate-pale: #E5E7EB;
+
+  /* Shadows — very restrained. One card lift. */
+  --shadow-card: 0 1px 2px rgba(12, 12, 12, 0.04), 0 10px 28px rgba(12, 12, 12, 0.05);
+  --shadow-lift: 0 2px 4px rgba(12, 12, 12, 0.05), 0 18px 42px rgba(12, 12, 12, 0.08);
+  --shadow-seal: 0 18px 48px rgba(31, 67, 50, 0.14);
 
   /* Radii */
   --r-xs: 10px;
@@ -82,4 +75,24 @@
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-sharp: cubic-bezier(0.6, 0.01, 0.1, 1);
+
+  /* Legacy-name aliases — some components still reference these */
+  --text-hi: var(--ink);
+  --text: var(--body);
+  --text-dim: var(--dim);
+  --text-mute: var(--mute);
+  --obsidian: var(--paper);
+  --obsidian-2: var(--paper-2);
+  --charcoal: var(--paper-2);
+  --graphite: var(--paper-3);
+  --amber: var(--copper);
+  --amber-soft: var(--copper-deep);
+  --copper-bright: var(--copper);
+  --bronze-deep: var(--copper-deep);
+  --cyan: var(--teal);
+  --cyan-deep: var(--teal-deep);
+  --vermilion: var(--red);
+  --vermilion-deep: var(--red-deep);
+  --sage: var(--forest);
+  --sage-deep: var(--forest-deep);
 }

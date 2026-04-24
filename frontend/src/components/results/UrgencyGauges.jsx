@@ -15,9 +15,9 @@ import { fadeUp } from "../../lib/motion"
 import { Gauge } from "../viz/Gauge"
 
 function toneForLabel(label) {
-  if (label === "urgent") return { tone: "vermilion", accent: "#f0a29a", chip: "signal-vermilion" }
-  if (label === "normal") return { tone: "sage", accent: "var(--sage)", chip: "signal-sage" }
-  return { tone: "slate", accent: "var(--slate)", chip: "signal-slate" }
+  if (label === "urgent") return { tone: "vermilion", chip: "signal-vermilion" }
+  if (label === "normal") return { tone: "sage",      chip: "signal-sage" }
+  return { tone: "slate", chip: "signal-slate" }
 }
 
 export function UrgencyGauges({ mlPriority, llmPriority }) {
@@ -39,36 +39,29 @@ export function UrgencyGauges({ mlPriority, llmPriority }) {
     >
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(216,74,58,0.55), transparent)",
-        }}
+        style={{ background: "linear-gradient(90deg, transparent, rgba(159,29,29,0.45), transparent)" }}
         aria-hidden
       />
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="eyebrow eyebrow-vermilion">
+          <span className="eyebrow eyebrow-red">
             <Scale size={11} strokeWidth={2.4} aria-hidden />
-            Urgency · local ML vs hosted LLM
+            Urgency · small helper AI vs. big AI
           </span>
-          <h2 className="mt-5 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] text-[var(--text-hi)] md:text-[44px]">
+          <h2 className="mt-5 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] text-[var(--ink)] md:text-[44px]">
             {conflict ? (
-              <>
-                Classifiers <span className="text-[var(--vermilion)]">disagree</span>.
-              </>
+              <>The two classifiers <span className="ink-red">disagree.</span></>
             ) : agree ? (
-              <>
-                Both classifiers call this{" "}
-                <span className="text-[var(--vermilion)]">{mlLabel.toUpperCase()}</span>.
-              </>
+              <>Both say this is <span className="ink-red">{mlLabel.toUpperCase()}.</span></>
             ) : (
               "Urgency call"
             )}
           </h2>
-          <p className="mt-3 max-w-2xl text-[14px] leading-7 text-[var(--text-dim)]">
-            ~2&nbsp;ms for $0 versus several hundred ms for a fraction of a cent. Watch
-            which number wins.
+          <p className="mt-3 max-w-2xl text-[14px] leading-7 text-[var(--dim)]">
+            A small trained helper AI (2 ms, $0) and a big general AI
+            (hundreds of ms, a fraction of a cent) read the same ticket.
+            Watch where they agree — and where they don't.
           </p>
         </div>
         <AgreementBadge agree={agree} conflict={conflict} hasBoth={both} />
@@ -76,20 +69,20 @@ export function UrgencyGauges({ mlPriority, llmPriority }) {
 
       <div className="mt-8 grid items-stretch gap-3 lg:grid-cols-[1fr_auto_1fr]">
         <VerdictCard
-          title="ML baseline"
-          subtitle="logistic_regression · local"
+          title="Small helper AI"
+          subtitle="Trained locally · runs in 2 ms"
           icon={Cpu}
           label={mlLabel}
           confidence={mlPriority?.confidence}
-          rationale={`${mlPriority?.model_name ?? "model"} · TF-IDF + hand-crafted features`}
+          rationale={`${mlPriority?.model_name ?? "helper"} · trained on 100k past tickets`}
           metrics={mlPriority?.metrics}
           latencyRef={200}
           status={mlStatus}
         />
         <VersusAxis agree={agree} conflict={conflict} hasBoth={both} />
         <VerdictCard
-          title="LLM zero-shot"
-          subtitle="hosted chat completion"
+          title="Big general AI"
+          subtitle="Hosted model · runs remotely"
           icon={Brain}
           label={llmLabel}
           confidence={llmPriority?.confidence}
@@ -123,19 +116,19 @@ function AgreementBadge({ agree, conflict, hasBoth }) {
   return (
     <span className="signal signal-sage">
       <Equal size={11} strokeWidth={2.4} />
-      agreement
+      they agree
     </span>
   )
 }
 
 function VersusAxis({ agree, conflict, hasBoth }) {
   const state = !hasBoth ? "slate" : conflict ? "vermilion" : "sage"
-  const colorClass =
+  const cls =
     state === "vermilion"
-      ? "text-[#f0a29a] border-[var(--line-vermilion)]"
+      ? "text-[var(--red-deep)] border-[var(--line-red)] bg-[var(--red-pale)]"
       : state === "sage"
-        ? "text-[var(--sage)] border-[var(--line-sage)]"
-        : "text-[var(--slate)] border-[var(--line)]"
+        ? "text-[var(--forest-deep)] border-[var(--line-forest)] bg-[var(--forest-pale)]"
+        : "text-[var(--mute)] border-[var(--line)] bg-[var(--paper-2)]"
   return (
     <div className="flex items-stretch justify-center lg:w-[88px]">
       <div className="relative flex w-full items-center justify-center">
@@ -143,12 +136,7 @@ function VersusAxis({ agree, conflict, hasBoth }) {
           className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[var(--line-strong)] to-transparent lg:left-1/2 lg:top-0 lg:h-full lg:w-px lg:bg-gradient-to-b"
           aria-hidden
         />
-        <div
-          className={cn(
-            "relative z-10 flex flex-col items-center gap-1 rounded-2xl border bg-[var(--obsidian)] px-3 py-2.5",
-            colorClass
-          )}
-        >
+        <div className={cn("relative z-10 flex flex-col items-center gap-1 rounded-2xl border px-3 py-2.5", cls)}>
           <span className="font-display text-[14px] font-semibold tracking-[0.22em]">VS</span>
           <span className="mono text-[9px] font-semibold uppercase tracking-[0.2em]">
             {conflict ? "conflict" : agree ? "agree" : "pending"}
@@ -159,17 +147,7 @@ function VersusAxis({ agree, conflict, hasBoth }) {
   )
 }
 
-function VerdictCard({
-  title,
-  subtitle,
-  icon: Icon,
-  label,
-  confidence,
-  rationale,
-  metrics,
-  latencyRef,
-  status,
-}) {
+function VerdictCard({ title, subtitle, icon: Icon, label, confidence, rationale, metrics, latencyRef, status }) {
   const v = toneForLabel(label)
   const unavailable = status !== "ok"
 
@@ -181,24 +159,20 @@ function VerdictCard({
       className={cn(
         "relative flex h-full flex-col gap-5 rounded-[26px] border p-6",
         unavailable
-          ? "border-[var(--line)] bg-[rgba(255,255,255,0.02)]"
+          ? "border-[var(--line)] bg-[var(--paper-2)]"
           : label === "urgent"
-            ? "border-[var(--line-vermilion)] bg-[rgba(216,74,58,0.05)]"
-            : "border-[var(--line-sage)] bg-[rgba(111,175,138,0.05)]"
+            ? "border-[var(--line-red)] bg-[var(--red-pale)]"
+            : "border-[var(--line-forest)] bg-[var(--forest-pale)]"
       )}
     >
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] bg-[rgba(255,255,255,0.04)]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]">
             <Icon size={15} strokeWidth={2.2} aria-hidden />
           </span>
           <div>
-            <p className="font-display text-[18px] font-semibold leading-tight text-[var(--text-hi)]">
-              {title}
-            </p>
-            <p className="mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-mute)]">
-              {subtitle}
-            </p>
+            <p className="font-display text-[18px] font-semibold leading-tight text-[var(--ink)]">{title}</p>
+            <p className="mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--mute)]">{subtitle}</p>
           </div>
         </div>
         <span className={`signal ${v.chip}`}>
@@ -216,7 +190,7 @@ function VerdictCard({
         </span>
       </header>
 
-      <div className="flex items-center justify-center rounded-2xl border border-[var(--line)] bg-[rgba(8,11,16,0.5)] py-3">
+      <div className="flex items-center justify-center rounded-[22px] border border-[var(--line)] bg-[var(--surface)] py-3">
         <Gauge
           value={typeof confidence === "number" ? confidence : null}
           label={(label ?? "—").toString().toUpperCase()}
@@ -227,7 +201,7 @@ function VerdictCard({
       </div>
 
       {rationale ? (
-        <p className="rounded-lg border border-[var(--line)] bg-[rgba(255,255,255,0.02)] px-4 py-3 text-[13px] leading-6 text-[var(--text-dim)]">
+        <p className="rounded-[18px] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[13px] leading-6 text-[var(--dim)]">
           {rationale}
         </p>
       ) : null}
@@ -235,12 +209,10 @@ function VerdictCard({
       <footer className="mt-auto grid gap-3">
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <span className="mono text-[10px] uppercase tracking-[0.22em] text-[var(--text-mute)]">
-              Latency
-            </span>
-            <span className="mono text-[13px] text-[var(--text-hi)]">{formatLatency(lat)}</span>
+            <span className="mono text-[10px] uppercase tracking-[0.22em] text-[var(--mute)]">Time taken</span>
+            <span className="mono text-[13px] text-[var(--ink)]">{formatLatency(lat)}</span>
           </div>
-          <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[rgba(255,255,255,0.05)]">
+          <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--paper-3)]">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${latencyPct}%` }}
@@ -249,19 +221,15 @@ function VerdictCard({
               style={{
                 background:
                   label === "urgent"
-                    ? "linear-gradient(90deg, var(--vermilion-deep), var(--vermilion))"
-                    : "linear-gradient(90deg, var(--sage-deep), var(--sage))",
+                    ? "linear-gradient(90deg, var(--red-deep), var(--red))"
+                    : "linear-gradient(90deg, var(--forest-deep), var(--forest))",
               }}
             />
           </div>
         </div>
         <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
-          <span className="mono text-[10px] uppercase tracking-[0.22em] text-[var(--text-mute)]">
-            Cost / call
-          </span>
-          <span className="mono text-[14px] font-semibold text-[var(--text-hi)]">
-            {formatCost(metrics?.cost_usd)}
-          </span>
+          <span className="mono text-[10px] uppercase tracking-[0.22em] text-[var(--mute)]">Cost per call</span>
+          <span className="mono text-[14px] font-semibold text-[var(--ink)]">{formatCost(metrics?.cost_usd)}</span>
         </div>
       </footer>
     </article>

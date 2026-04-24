@@ -1,16 +1,12 @@
-// Ambient background. Three static layers, all pointer-events-none:
-//   1. Lattice grid (subtle)
-//   2. Vignette (focuses the eye)
-//   3. Grain (breaks up flat color)
-//
-// None animate, so reduced-motion is a no-op.
+// Editorial paper background — a single rule at the top of the canvas
+// and a very faint grain overlay. No lattice, no vignette. White theme
+// gets its drama from type, not from ambient FX.
 
 export function BackgroundFX() {
   return (
     <>
-      <div className="shell-lattice" aria-hidden />
-      <div className="shell-vignette" aria-hidden />
-      <div className="shell-grain" aria-hidden />
+      <div className="paper-rule" aria-hidden />
+      <div className="paper-grain" aria-hidden />
     </>
   )
 }

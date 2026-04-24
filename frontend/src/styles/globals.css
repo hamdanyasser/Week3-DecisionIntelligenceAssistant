@@ -3,119 +3,79 @@
 @tailwind utilities;
 
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
-  html {
-    scroll-behavior: smooth;
-  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     min-height: 100vh;
     min-width: 320px;
     font-family: "Inter", system-ui, sans-serif;
-    color: var(--text);
-    background: var(--obsidian);
+    color: var(--body);
+    background: var(--paper);
     background-image:
-      radial-gradient(1200px 600px at 10% -10%, rgba(184, 106, 58, 0.14), transparent 60%),
-      radial-gradient(900px 520px at 90% -6%, rgba(120, 199, 214, 0.1), transparent 55%),
-      radial-gradient(900px 600px at 50% 110%, rgba(36, 47, 62, 0.8), transparent 60%),
-      linear-gradient(180deg, var(--obsidian) 0%, var(--charcoal) 58%, var(--graphite) 100%);
+      /* a single barely-visible warm wash, not a gradient */
+      radial-gradient(1200px 600px at 15% -6%, rgba(168, 93, 31, 0.05), transparent 55%),
+      radial-gradient(1000px 520px at 85% 100%, rgba(15, 103, 115, 0.035), transparent 55%);
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     font-feature-settings: "ss01", "cv11", "cv02";
   }
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-  ::selection {
-    background: rgba(224, 164, 88, 0.3);
-    color: var(--text-hi);
-  }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: rgba(168, 93, 31, 0.18); color: var(--ink); }
 }
 
 @layer components {
-  /* ------- Ambient shell layers ------- */
-  .app-shell {
-    position: relative;
-    isolation: isolate;
-  }
-  .shell-lattice {
-    position: absolute;
-    inset: 0;
+  /* ------- Ambient layers (very light, no techy lattice) ------- */
+  .app-shell { position: relative; isolation: isolate; }
+  .paper-grain {
+    position: absolute; inset: 0;
     pointer-events: none;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
-  }
-  .shell-vignette {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.55), transparent 55%);
-  }
-  .shell-grain {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    mix-blend-mode: overlay;
+    mix-blend-mode: multiply;
     opacity: 0.35;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  .paper-rule {
+    position: absolute; top: 0; inset-inline: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line-strong) 22%, var(--line-strong) 78%, transparent);
+    pointer-events: none;
   }
 
-  /* ------- Panels (everything is dark now) ------- */
+  /* ------- Panels ------- */
   .panel {
     position: relative;
     border: 1px solid var(--line);
     border-radius: var(--r-xl);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 40%),
-      linear-gradient(180deg, var(--surface-1), var(--surface-2));
-    box-shadow: var(--shadow-deep);
-    backdrop-filter: blur(14px);
-    color: var(--text);
-  }
-  .panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    pointer-events: none;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
   .panel-hero {
     position: relative;
+    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--r-2xl);
     background:
-      radial-gradient(900px 500px at 0% 0%, rgba(184, 106, 58, 0.12), transparent 60%),
-      radial-gradient(700px 420px at 100% 10%, rgba(120, 199, 214, 0.08), transparent 55%),
-      linear-gradient(160deg, rgba(8, 11, 16, 0.98), rgba(16, 23, 34, 0.96) 60%, rgba(27, 36, 48, 0.94));
-    color: var(--text-hi);
-    overflow: hidden;
-    box-shadow: var(--shadow-deep);
+      radial-gradient(900px 460px at 0% 0%, rgba(168, 93, 31, 0.07), transparent 60%),
+      radial-gradient(720px 400px at 100% 10%, rgba(15, 103, 115, 0.05), transparent 55%),
+      linear-gradient(180deg, var(--surface), var(--paper));
+    box-shadow: var(--shadow-card);
   }
-  .panel-porcelain {
+  .panel-paper {
     position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
     border-radius: var(--r-xl);
-    background: linear-gradient(180deg, var(--porcelain) 0%, var(--porcelain-2) 100%);
-    color: var(--text-on-light);
-    box-shadow: var(--shadow-soft);
+    background: var(--paper-2);
   }
   .quiet {
     border: 1px solid var(--line);
     border-radius: var(--r-md);
-    background: var(--surface-raised);
-    backdrop-filter: blur(10px);
+    background: var(--surface);
   }
-  .quiet-strong {
-    border: 1px solid var(--line-strong);
-    background: var(--surface-raised-2);
+  .quiet-paper {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper-2);
   }
 
   /* ------- Eyebrow / chip ------- */
@@ -123,89 +83,52 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.45rem 0.85rem;
+    padding: 0.42rem 0.85rem;
     border-radius: 999px;
-    font-size: 0.68rem;
-    font-weight: 700;
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--amber-soft);
-    background: rgba(224, 164, 88, 0.08);
+    color: var(--copper-deep);
+    background: var(--copper-pale);
     border: 1px solid var(--line-copper);
   }
-  .eyebrow-cyan {
-    color: var(--cyan);
-    background: rgba(120, 199, 214, 0.08);
-    border-color: var(--line-cyan);
-  }
-  .eyebrow-sage {
-    color: var(--sage);
-    background: rgba(111, 175, 138, 0.08);
-    border-color: var(--line-sage);
-  }
-  .eyebrow-vermilion {
-    color: var(--vermilion);
-    background: rgba(216, 74, 58, 0.08);
-    border-color: var(--line-vermilion);
-  }
-  .eyebrow-neutral {
-    color: var(--text-dim);
-    background: var(--surface-raised);
-    border-color: var(--line);
-  }
+  .eyebrow-teal     { color: var(--teal-deep);   background: var(--teal-pale);   border-color: var(--line-teal); }
+  .eyebrow-forest   { color: var(--forest-deep); background: var(--forest-pale); border-color: var(--line-forest); }
+  .eyebrow-red      { color: var(--red-deep);    background: var(--red-pale);    border-color: var(--line-red); }
+  .eyebrow-neutral  { color: var(--dim);         background: var(--paper-2);     border-color: var(--line); }
 
-  /* ------- Signal badges ------- */
+  /* Legacy eyebrow names mapped to new semantics */
+  .eyebrow-inverse   { @apply eyebrow-neutral; }
+  .eyebrow-cyan      { @apply eyebrow-teal; }
+  .eyebrow-sage      { @apply eyebrow-forest; }
+  .eyebrow-vermilion { @apply eyebrow-red; }
+
+  /* ------- Signal pills ------- */
   .signal {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.4rem 0.72rem;
+    padding: 0.38rem 0.72rem;
     border-radius: 999px;
-    font-size: 0.66rem;
-    font-weight: 700;
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     border: 1px solid;
+    white-space: nowrap;
   }
-  .signal-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: currentColor;
-    box-shadow: 0 0 0 0 currentColor;
-  }
-  .signal-sage {
-    color: var(--sage);
-    background: rgba(111, 175, 138, 0.1);
-    border-color: var(--line-sage);
-  }
-  .signal-cyan {
-    color: var(--cyan);
-    background: rgba(120, 199, 214, 0.1);
-    border-color: var(--line-cyan);
-  }
-  .signal-copper {
-    color: var(--amber-soft);
-    background: rgba(224, 164, 88, 0.1);
-    border-color: var(--line-copper);
-  }
-  .signal-vermilion {
-    color: #f0a29a;
-    background: rgba(216, 74, 58, 0.14);
-    border-color: var(--line-vermilion);
-  }
-  .signal-ochre {
-    color: #e8c379;
-    background: rgba(201, 151, 63, 0.12);
-    border-color: rgba(201, 151, 63, 0.32);
-  }
-  .signal-slate {
-    color: var(--text-dim);
-    background: rgba(123, 135, 148, 0.1);
-    border-color: rgba(123, 135, 148, 0.3);
-  }
+  .signal-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+  .signal-sage       { color: var(--forest-deep); background: var(--forest-pale); border-color: var(--line-forest); }
+  .signal-cyan       { color: var(--teal-deep);   background: var(--teal-pale);   border-color: var(--line-teal); }
+  .signal-copper     { color: var(--copper-deep); background: var(--copper-pale); border-color: var(--line-copper); }
+  .signal-vermilion  { color: var(--red-deep);    background: var(--red-pale);    border-color: var(--line-red); }
+  .signal-ochre      { color: var(--ochre);       background: var(--ochre-pale);  border-color: var(--line-ochre); }
+  .signal-slate      { color: var(--slate);       background: var(--slate-pale);  border-color: var(--line); }
 
-  /* ------- Metric chip (mono) ------- */
+  /* ------- Metric chip ------- */
   .metric-chip {
     display: inline-flex;
     align-items: center;
@@ -213,68 +136,50 @@
     padding: 0.4rem 0.72rem;
     border-radius: 999px;
     border: 1px solid var(--line);
-    background: var(--surface-raised);
+    background: var(--surface);
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
-    font-size: 0.72rem;
-    color: var(--text-dim);
+    font-size: 12px;
+    color: var(--dim);
   }
-  .metric-chip strong {
-    color: var(--text-hi);
-    font-weight: 600;
-  }
+  .metric-chip strong { color: var(--ink); font-weight: 600; }
 
-  /* ------- Monospace utility ------- */
+  /* ------- Utilities ------- */
   .mono {
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
   }
 
-  /* ------- Hairlines ------- */
-  .hairline {
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
-  }
-  .hairline-copper {
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(90deg, transparent, var(--line-copper), transparent);
-  }
+  .hairline       { height: 1px; width: 100%; background: var(--line-strong); }
+  .hairline-copper { height: 1px; width: 100%; background: linear-gradient(90deg, transparent, var(--line-copper), transparent); }
 
   /* ------- Scroll area ------- */
   .scroll-area {
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    scrollbar-color: rgba(12, 12, 12, 0.18) transparent;
   }
-  .scroll-area::-webkit-scrollbar {
-    width: 7px;
-  }
-  .scroll-area::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-  }
+  .scroll-area::-webkit-scrollbar { width: 7px; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(12, 12, 12, 0.14); border-radius: 999px; }
 
-  /* ------- Scanning line (loading) ------- */
+  /* ------- Scan sweep (loading) — copper sweep across paper ------- */
   @keyframes scan-sweep {
-    0% { transform: translateX(-30%); opacity: 0; }
-    12% { opacity: 1; }
-    88% { opacity: 1; }
+    0%   { transform: translateX(-30%); opacity: 0; }
+    12%  { opacity: 1; }
+    88%  { opacity: 1; }
     100% { transform: translateX(130%); opacity: 0; }
   }
   .scan-sweep {
     position: absolute;
-    top: 0;
-    bottom: 0;
+    inset: 0;
     left: 0;
     width: 45%;
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(224, 164, 88, 0.12) 40%,
-      rgba(224, 164, 88, 0.28) 50%,
-      rgba(224, 164, 88, 0.12) 60%,
+      rgba(168, 93, 31, 0.0) 10%,
+      rgba(168, 93, 31, 0.18) 50%,
+      rgba(168, 93, 31, 0.0) 90%,
       transparent
     );
     animation: scan-sweep 2.4s linear infinite;
@@ -283,27 +188,25 @@
 
   /* ------- Pulse ring (live indicator) ------- */
   @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgba(111, 175, 138, 0.55); }
-    80% { box-shadow: 0 0 0 10px rgba(111, 175, 138, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(111, 175, 138, 0); }
+    0%   { box-shadow: 0 0 0 0 rgba(31, 67, 50, 0.38); }
+    80%  { box-shadow: 0 0 0 8px rgba(31, 67, 50, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(31, 67, 50, 0); }
   }
-  .pulse-sage {
-    animation: pulse-ring 2.4s var(--ease) infinite;
-  }
+  .pulse-sage { animation: pulse-ring 2.4s var(--ease) infinite; }
 
-  /* ------- Gradient text (sparingly — only the hero accent) ------- */
+  /* ------- Editorial emphasis (replaces the dark-theme gradient ink) ------- */
   .ink-copper {
-    background: linear-gradient(90deg, var(--amber-soft) 0%, var(--copper-bright) 60%, var(--amber) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--copper);
+    font-style: italic;
+    font-weight: 500;
   }
+  .ink-forest { color: var(--forest); font-style: italic; font-weight: 500; }
+  .ink-red    { color: var(--red);    font-style: italic; font-weight: 500; }
+  .ink-teal   { color: var(--teal);   font-style: italic; font-weight: 500; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
   *,
   *::before,
   *::after {

@@ -12,9 +12,7 @@ export function CopyButton({ value, label = "Copy", className }) {
       await navigator.clipboard.writeText(value)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1400)
-    } catch {
-      /* ignore clipboard block */
-    }
+    } catch { /* clipboard blocked — ignore */ }
   }
 
   return (
@@ -22,13 +20,13 @@ export function CopyButton({ value, label = "Copy", className }) {
       type="button"
       onClick={handleClick}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[rgba(255,255,255,0.05)] px-3 py-1.5",
-        "mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-dim)]",
-        "transition hover:bg-[rgba(255,255,255,0.08)] hover:text-[var(--text-hi)]",
+        "inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5",
+        "mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--dim)]",
+        "transition hover:bg-[var(--paper-2)] hover:text-[var(--ink)]",
         className
       )}
     >
-      {copied ? <Check size={11} strokeWidth={2.6} /> : <Copy size={11} strokeWidth={2.2} />}
+      {copied ? <Check size={11} strokeWidth={2.6} className="text-[var(--forest)]" /> : <Copy size={11} strokeWidth={2.2} />}
       {copied ? "Copied" : label}
     </button>
   )

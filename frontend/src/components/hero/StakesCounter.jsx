@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 
 /*
- * Three animated stats. Numbers ease from 0 to target with requestAnimationFrame
- * so there is no counter library. Each stat carries its own signal color so
- * the severity of the problem is felt, not described.
+ * Three large editorial stats. Numbers ease from 0 to target with
+ * requestAnimationFrame — no counter library. Each stat is a plain-English
+ * fact anyone can repeat: tickets/hour, the urgent fraction, and what it
+ * would cost to run a big AI on every one of them.
  */
 
 function easeOutQuint(t) {
@@ -17,10 +18,7 @@ function useAnimatedNumber(target, durationMs = 1500) {
   const startRef = useRef(null)
 
   useEffect(() => {
-    if (reduced) {
-      setValue(target)
-      return undefined
-    }
+    if (reduced) { setValue(target); return undefined }
     let raf
     const tick = (t) => {
       if (startRef.current === null) startRef.current = t
@@ -46,24 +44,24 @@ export function StakesCounter() {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-      className="grid gap-3 md:grid-cols-3"
+      className="grid gap-4 md:grid-cols-3"
     >
       <Stat
         big={hourly.toLocaleString()}
-        unit="/ hour"
-        label="Support tickets land"
-        color="cyan"
+        unit="tickets / hour"
+        label="arrive for the support team"
+        color="teal"
       />
       <Stat
         big={urgent.toLocaleString()}
-        unit="of them (4%)"
-        label="Will burn NPS if missed"
-        color="vermilion"
+        unit="are genuinely urgent"
+        label="lose customers if missed"
+        color="red"
       />
       <Stat
         big={`$${budget}`}
-        unit="at $0.001 × 10k"
-        label="Hourly LLM cost if you run it on every ticket"
+        unit="per hour"
+        label="to run the big AI on all of them"
         color="copper"
       />
     </motion.div>
@@ -72,38 +70,36 @@ export function StakesCounter() {
 
 function Stat({ big, unit, label, color }) {
   const tone =
-    color === "vermilion"
+    color === "red"
       ? {
-          border: "border-[var(--line-vermilion)]",
-          bg: "bg-[rgba(216,74,58,0.08)]",
-          text: "text-[#f4aaa2]",
-          accent: "text-[var(--vermilion)]",
+          bg: "bg-[var(--red-pale)]",
+          border: "border-[var(--line-red)]",
+          big: "text-[var(--red)]",
+          chip: "text-[var(--red-deep)]",
         }
       : color === "copper"
         ? {
+            bg: "bg-[var(--copper-pale)]",
             border: "border-[var(--line-copper)]",
-            bg: "bg-[rgba(224,164,88,0.06)]",
-            text: "text-[var(--amber-soft)]",
-            accent: "text-[var(--amber)]",
+            big: "text-[var(--copper)]",
+            chip: "text-[var(--copper-deep)]",
           }
         : {
-            border: "border-[var(--line-cyan)]",
-            bg: "bg-[rgba(120,199,214,0.06)]",
-            text: "text-[var(--cyan)]",
-            accent: "text-[var(--cyan)]",
+            bg: "bg-[var(--teal-pale)]",
+            border: "border-[var(--line-teal)]",
+            big: "text-[var(--teal)]",
+            chip: "text-[var(--teal-deep)]",
           }
 
   return (
-    <div className={`relative rounded-2xl border px-5 py-4 backdrop-blur-sm ${tone.border} ${tone.bg}`}>
-      <div className="flex items-baseline gap-2">
-        <p className={`font-display text-5xl font-semibold leading-none tracking-[-0.03em] md:text-[56px] ${tone.text}`}>
-          {big}
-        </p>
-        <p className={`mono text-[11px] font-semibold uppercase tracking-[0.2em] ${tone.accent}`}>
-          {unit}
-        </p>
-      </div>
-      <p className="mt-3 text-[12px] leading-5 text-[var(--text-dim)]">{label}</p>
+    <div className={`relative rounded-[22px] border ${tone.border} ${tone.bg} px-6 py-5`}>
+      <p className={`font-display text-[56px] font-semibold leading-none tracking-[-0.03em] md:text-[68px] ${tone.big}`}>
+        {big}
+      </p>
+      <p className={`mono mt-4 text-[11px] font-semibold uppercase tracking-[0.2em] ${tone.chip}`}>
+        {unit}
+      </p>
+      <p className="mt-2 text-[13px] leading-6 text-[var(--dim)]">{label}</p>
     </div>
   )
 }

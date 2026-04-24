@@ -4,25 +4,24 @@ import { BookOpenCheck, Gavel, Lightbulb, Scale, Target } from "lucide-react"
 import { cn } from "../../lib/cn"
 
 /*
- * Visual spine running across the top of the results view. Five stages,
- * each a node with a signal colour; the connecting line animates from
- * left to right as the view mounts so the reviewer *feels* the pipeline
- * before reading anything. Pure SVG + framer-motion; no library.
+ * Editorial five-stage timeline. Each node is a colored dot connected by a
+ * hairline that fills left-to-right on mount. Labels use plain English so
+ * someone with zero technical background can read it.
  */
 
 const STAGES = [
-  { key: "stakes", label: "Stakes", icon: Target, tone: "copper" },
-  { key: "evidence", label: "Evidence", icon: BookOpenCheck, tone: "cyan" },
-  { key: "answers", label: "Answers", icon: Lightbulb, tone: "copper" },
-  { key: "urgency", label: "Urgency", icon: Scale, tone: "vermilion" },
-  { key: "decision", label: "Decision", icon: Gavel, tone: "sage" },
+  { key: "stakes",   label: "Ticket arrives",   icon: Target,          tone: "copper" },
+  { key: "evidence", label: "Past cases",       icon: BookOpenCheck,   tone: "teal" },
+  { key: "answers",  label: "Two drafts",       icon: Lightbulb,       tone: "copper" },
+  { key: "urgency",  label: "Urgency score",    icon: Scale,           tone: "red" },
+  { key: "decision", label: "Verdict",          icon: Gavel,           tone: "forest" },
 ]
 
 const TONE = {
-  copper: { ring: "var(--amber)", text: "text-[var(--amber-soft)]", glow: "rgba(224,164,88,0.4)" },
-  cyan: { ring: "var(--cyan)", text: "text-[var(--cyan)]", glow: "rgba(120,199,214,0.4)" },
-  vermilion: { ring: "var(--vermilion)", text: "text-[#f0a29a]", glow: "rgba(216,74,58,0.4)" },
-  sage: { ring: "var(--sage)", text: "text-[var(--sage)]", glow: "rgba(111,175,138,0.5)" },
+  copper: { ring: "var(--copper)", text: "text-[var(--copper-deep)]",  bg: "bg-[var(--copper-pale)]" },
+  teal:   { ring: "var(--teal)",   text: "text-[var(--teal-deep)]",    bg: "bg-[var(--teal-pale)]" },
+  red:    { ring: "var(--red)",    text: "text-[var(--red-deep)]",     bg: "bg-[var(--red-pale)]" },
+  forest: { ring: "var(--forest)", text: "text-[var(--forest-deep)]",  bg: "bg-[var(--forest-pale)]" },
 }
 
 export function DecisionPath({ activeIndex = STAGES.length - 1, className }) {
@@ -30,29 +29,27 @@ export function DecisionPath({ activeIndex = STAGES.length - 1, className }) {
     <div className={cn("quiet px-5 py-5 md:px-7 md:py-6", className)}>
       <div className="flex items-start justify-between gap-3 pb-4">
         <div>
-          <p className="mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--text-mute)]">
+          <p className="mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--mute)]">
             Decision path
           </p>
-          <p className="mt-1 text-[13px] leading-5 text-[var(--text-dim)]">
-            One ticket, five stages, one verdict — feel the pipeline before you read it.
+          <p className="mt-1 text-[13px] leading-5 text-[var(--dim)]">
+            One ticket, five steps, one verdict — feel the pipeline before you read it.
           </p>
         </div>
         <span className="metric-chip whitespace-nowrap">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--sage)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--forest)]" />
           <strong>{Math.min(activeIndex + 1, STAGES.length)}</strong> / {STAGES.length}
         </span>
       </div>
 
       <div className="relative">
-        {/* connecting line (static track) */}
-        <div className="absolute left-5 right-5 top-[22px] h-px bg-[var(--line)]" aria-hidden />
-        {/* connecting line (animated fill) */}
+        <div className="absolute left-5 right-5 top-[22px] h-px bg-[var(--line-strong)]" aria-hidden />
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: Math.max(0, activeIndex) / Math.max(1, STAGES.length - 1) }}
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           style={{ originX: 0 }}
-          className="absolute left-5 right-5 top-[22px] h-px bg-gradient-to-r from-[var(--amber)] via-[var(--cyan)] to-[var(--sage)]"
+          className="absolute left-5 right-5 top-[22px] h-px bg-gradient-to-r from-[var(--copper)] via-[var(--teal)] to-[var(--forest)]"
           aria-hidden
         />
 
@@ -71,29 +68,22 @@ export function DecisionPath({ activeIndex = STAGES.length - 1, className }) {
               >
                 <span
                   className={cn(
-                    "flex h-11 w-11 items-center justify-center rounded-full border bg-[var(--obsidian-2)] transition-all duration-500",
-                    active ? "border-transparent" : "border-[var(--line)]"
+                    "flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-500",
+                    active ? tone.bg : "bg-[var(--surface)]"
                   )}
-                  style={
-                    active
-                      ? {
-                          borderColor: tone.ring,
-                          boxShadow: `0 0 0 4px ${tone.glow}, inset 0 0 12px ${tone.glow}`,
-                        }
-                      : undefined
-                  }
+                  style={{ borderColor: active ? tone.ring : "var(--line-strong)" }}
                 >
                   <Icon
                     size={15}
                     strokeWidth={2.2}
-                    className={active ? tone.text : "text-[var(--text-mute)]"}
+                    className={active ? tone.text : "text-[var(--faint)]"}
                     aria-hidden
                   />
                 </span>
                 <p
                   className={cn(
-                    "mono mt-3 text-[10px] font-semibold uppercase tracking-[0.22em]",
-                    active ? tone.text : "text-[var(--text-mute)]"
+                    "mono mt-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-center",
+                    active ? tone.text : "text-[var(--mute)]"
                   )}
                 >
                   {stage.label}

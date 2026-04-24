@@ -7,9 +7,7 @@ import { BarCompare } from "../viz/BarCompare"
 
 const TICKETS_PER_HOUR = 10_000
 
-function n(v) {
-  return typeof v === "number" && Number.isFinite(v) ? v : null
-}
+function n(v) { return typeof v === "number" && Number.isFinite(v) ? v : null }
 function secondsHuman(s) {
   if (s === null) return "—"
   if (s < 60) return `${s.toFixed(1)} s`
@@ -42,10 +40,7 @@ export function TheMath({ mlPriority, llmPriority }) {
     >
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(224,164,88,0.55), transparent)",
-        }}
+        style={{ background: "linear-gradient(90deg, transparent, rgba(168,93,31,0.5), transparent)" }}
         aria-hidden
       />
 
@@ -53,62 +48,61 @@ export function TheMath({ mlPriority, llmPriority }) {
         <div>
           <span className="eyebrow">
             <Calculator size={11} strokeWidth={2.4} aria-hidden />
-            The math · at {TICKETS_PER_HOUR.toLocaleString()} tickets / hour
+            The math · if you did this for all {TICKETS_PER_HOUR.toLocaleString()} tickets / hour
           </span>
-          <h2 className="mt-5 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] text-[var(--text-hi)] md:text-[44px]">
+          <h2 className="mt-5 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] text-[var(--ink)] md:text-[44px]">
             One of these is free.{" "}
-            <span className="ink-copper">
-              The other is {formatUsd(llmCostHr)} and {secondsHuman(llmLatencyS)}.
-            </span>
+            <span className="ink-copper">The other is {formatUsd(llmCostHr)} and {secondsHuman(llmLatencyS)}.</span>
           </h2>
-          <p className="mt-3 max-w-2xl text-[14px] leading-7 text-[var(--text-dim)]">
-            Scaled linearly to a production hour. The LLM column is blank when the call
-            was unavailable — we don't invent numbers.
+          <p className="mt-3 max-w-2xl text-[14px] leading-7 text-[var(--dim)]">
+            Both numbers scaled linearly to a realistic production hour. The
+            big-AI column stays blank when the call didn't come through — we
+            refuse to invent numbers to fill a chart.
           </p>
         </div>
         {latencyDelta ? (
           <span className="signal signal-copper">
             <TrendingUp size={11} strokeWidth={2.4} />
-            LLM ≈ {latencyDelta}× slower
+            big AI ≈ {latencyDelta}× slower
           </span>
         ) : null}
       </header>
 
-      <div className="mt-8 grid gap-6 rounded-2xl border border-[var(--line)] bg-[rgba(255,255,255,0.025)] p-6">
+      <div className="mt-8 grid gap-6 rounded-[22px] border border-[var(--line)] bg-[var(--paper-2)] p-6">
         <BarCompare
-          label="Total compute time / hour"
-          unit="seconds · lower is better"
-          leftLabel="ML"
+          label="Total time needed"
+          unit="seconds · less is better"
+          leftLabel="Small"
           leftValue={mlLatencyS ?? 0}
           leftDisplay={secondsHuman(mlLatencyS)}
           leftTone="sage"
-          rightLabel="LLM"
+          rightLabel="Big"
           rightValue={llmLatencyS ?? 0}
           rightDisplay={secondsHuman(llmLatencyS)}
           rightTone="vermilion"
         />
         <BarCompare
-          label="Dollars / hour"
-          unit="USD · lower is better"
-          leftLabel="ML"
+          label="Cost per hour"
+          unit="USD · less is better"
+          leftLabel="Small"
           leftValue={Math.max(mlCostHr, 0)}
           leftDisplay={formatUsd(mlCostHr)}
           leftTone="sage"
-          rightLabel="LLM"
+          rightLabel="Big"
           rightValue={llmCostHr ?? 0}
           rightDisplay={formatUsd(llmCostHr)}
           rightTone="vermilion"
         />
         <BarCompare
-          label="Offline urgent F1"
-          unit="against weak labels · higher is better"
-          leftLabel="ML"
+          label="How accurately it catches urgent ones"
+          unit="urgent F1 · higher is better"
+          leftLabel="Small"
           leftValue={0.933}
-          leftDisplay="0.933"
+          leftDisplay="0.93"
           leftTone="sage"
-          rightLabel="LLM"
+          rightLabel="Big"
           rightValue={0}
-          rightDisplay="unmeasured"
+          rightDisplay="not measured"
           rightTone="slate"
         />
       </div>

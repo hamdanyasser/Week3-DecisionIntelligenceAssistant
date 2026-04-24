@@ -3,10 +3,8 @@ import { motion, useReducedMotion } from "framer-motion"
 import { cn } from "../../lib/cn"
 
 /*
- * Paired horizontal bar chart. Normalises both values against the larger,
- * then animates each bar width in over ~900ms. Labels render to the left,
- * formatted values render to the right, and each row carries its own
- * colour so the "winner" reads instantly.
+ * Paired horizontal bar chart. Normalises against the larger value and
+ * animates both bars in over ~900ms. Light-theme tuned.
  */
 
 export function BarCompare({
@@ -32,11 +30,9 @@ export function BarCompare({
   return (
     <div className={cn("grid gap-3", className)}>
       <div className="flex items-baseline justify-between">
-        <p className="mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-dim)]">
-          {label}
-        </p>
+        <p className="mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--dim)]">{label}</p>
         {unit ? (
-          <p className="mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-mute)]">{unit}</p>
+          <p className="mono text-[10px] uppercase tracking-[0.2em] text-[var(--mute)]">{unit}</p>
         ) : null}
       </div>
       <div className="grid gap-2.5">
@@ -50,19 +46,19 @@ export function BarCompare({
 function Row({ name, pct, tone, display, reduced }) {
   const gradient =
     tone === "vermilion"
-      ? "linear-gradient(90deg, var(--vermilion-deep), var(--vermilion))"
+      ? "linear-gradient(90deg, var(--red-deep), var(--red))"
       : tone === "copper"
-        ? "linear-gradient(90deg, var(--bronze-deep), var(--copper))"
+        ? "linear-gradient(90deg, var(--copper-deep), var(--copper))"
         : tone === "cyan"
-          ? "linear-gradient(90deg, var(--cyan-deep), var(--cyan))"
+          ? "linear-gradient(90deg, var(--teal-deep), var(--teal))"
           : tone === "slate"
-            ? "linear-gradient(90deg, #55606c, #7b8794)"
-            : "linear-gradient(90deg, var(--sage-deep), var(--sage))"
+            ? "linear-gradient(90deg, #4B5563, #6B7280)"
+            : "linear-gradient(90deg, var(--forest-deep), var(--forest))"
 
   return (
     <div className="grid grid-cols-[84px_1fr_auto] items-center gap-3">
-      <p className="font-display text-[13px] font-semibold text-[var(--text-hi)]">{name}</p>
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[rgba(255,255,255,0.05)]">
+      <p className="font-display text-[13px] font-semibold text-[var(--ink)]">{name}</p>
+      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--paper-3)]">
         <motion.div
           className="h-full rounded-full"
           style={{ background: gradient }}
@@ -71,9 +67,7 @@ function Row({ name, pct, tone, display, reduced }) {
           transition={{ duration: reduced ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <p className="mono min-w-[76px] text-right text-[13px] font-semibold text-[var(--text-hi)]">
-        {display}
-      </p>
+      <p className="mono min-w-[76px] text-right text-[13px] font-semibold text-[var(--ink)]">{display}</p>
     </div>
   )
 }
