@@ -152,7 +152,7 @@ function AnswerCard({ variant, title, subtitle, icon: Icon, payload }) {
         {status === "ok" && answer ? (
           <p className="text-[14px] leading-7 text-[var(--body)]">{answer}</p>
         ) : (
-          <StatusPanel status={status} detail={metrics.error} />
+          <StatusPanel status={status} />
         )}
         {status === "ok" && answer ? (
           <button
@@ -222,32 +222,39 @@ function AnswerCard({ variant, title, subtitle, icon: Icon, payload }) {
   )
 }
 
-function StatusPanel({ status, detail }) {
+function StatusPanel({ status }) {
+  // We intentionally DO NOT pass the raw error detail through to the
+  // UI — a 401 / URL / stack frame is not something a non-technical
+  // reader should ever see. The real error is in the logs and the
+  // reference code in the receipts drawer lets a reviewer trace it.
   const copy =
     status === "unavailable"
       ? {
-          title: "The big AI is offline",
-          body: detail ?? "No API key is configured in this environment. Nothing is fabricated — every other panel on this page is still live.",
+          title: "Big AI standby",
+          body: "The hosted model isn't configured in this environment. Every other panel on this page is still live — no numbers are faked.",
         }
       : status === "malformed"
         ? {
-            title: "The big AI returned an unexpected reply",
-            body: detail ?? "The response didn't match our expected format. We refuse to render untrusted output.",
+            title: "Unexpected reply",
+            body: "The hosted model returned something that didn't match our expected format. We'd rather show nothing than show you a guess.",
           }
         : status === "error"
           ? {
-              title: "The big AI rejected the request",
-              body: detail ?? "The hosted model failed after retries. Open the receipts drawer for the reference code.",
+              title: "Temporarily unreachable",
+              body: "The hosted model didn't respond in time. This is usually a key or rate-limit issue — it doesn't affect anything else on this page.",
             }
           : {
               title: "Waiting",
-              body: "Still thinking.",
+              body: "Still drafting.",
             }
 
   return (
-    <div className="flex h-full flex-col items-start gap-2 text-[var(--dim)]">
-      <p className="mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--slate)]">{copy.title}</p>
-      <p className="text-[13px] leading-6">{copy.body}</p>
+    <div className="flex h-full flex-col items-start gap-2">
+      <span className="signal signal-slate">
+        <span className="signal-dot" />
+        {copy.title}
+      </span>
+      <p className="mt-1 text-[13px] leading-6 text-[var(--dim)]">{copy.body}</p>
     </div>
   )
 }
