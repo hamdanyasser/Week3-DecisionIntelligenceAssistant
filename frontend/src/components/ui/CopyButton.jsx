@@ -13,7 +13,7 @@ export function CopyButton({ value, label = "Copy", className }) {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1400)
     } catch {
-      // clipboard blocked — fall back silently; user can still select the text
+      /* ignore clipboard block */
     }
   }
 
@@ -22,13 +22,13 @@ export function CopyButton({ value, label = "Copy", className }) {
       type="button"
       onClick={handleClick}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-[var(--line-inverse-strong)]",
-        "bg-white/5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/74",
-        "transition-colors hover:bg-white/10",
+        "inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[rgba(255,255,255,0.05)] px-3 py-1.5",
+        "mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-dim)]",
+        "transition hover:bg-[rgba(255,255,255,0.08)] hover:text-[var(--text-hi)]",
         className
       )}
     >
-      {copied ? <Check size={12} strokeWidth={2.6} /> : <Copy size={12} strokeWidth={2.2} />}
+      {copied ? <Check size={11} strokeWidth={2.6} /> : <Copy size={11} strokeWidth={2.2} />}
       {copied ? "Copied" : label}
     </button>
   )

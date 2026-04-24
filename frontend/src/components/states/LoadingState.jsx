@@ -1,51 +1,62 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { Activity } from "lucide-react"
+import { Activity, Scan } from "lucide-react"
 
-const STEPS = [
+import { cn } from "../../lib/cn"
+
+/*
+ * Cinematic "the pipeline is running" state.
+ *   - Eyebrow with a live pulse
+ *   - Crossfading stage title (changes every 1.6s)
+ *   - A scan-line sweeping across a spectrum bar (pure CSS, in globals)
+ *   - Three stage markers that fill as each stage conceptually runs
+ */
+
+const STAGES = [
   {
     title: "Searching the archive",
-    body: "Top-k nearest tickets from 20k paired inbound / reply cases.",
+    body: "TF-IDF nearest neighbours across twenty thousand paired support cases.",
   },
   {
-    title: "Drafting both answers",
-    body: "RAG grounded in evidence; LLM on its own, for comparison.",
+    title: "Drafting both answers in parallel",
+    body: "RAG grounded in retrieved cases; non-RAG on the customer message alone.",
   },
   {
     title: "Scoring urgency two ways",
-    body: "Local LogReg + hosted LLM zero-shot on the same text.",
+    body: "Local LogReg vs hosted LLM zero-shot on the same text.",
   },
 ]
 
 export function LoadingState({ question }) {
-  const [index, setIndex] = useState(0)
   const reduced = useReducedMotion()
+  const [i, setI] = useState(0)
 
   useEffect(() => {
     if (reduced) return undefined
-    const id = window.setInterval(() => {
-      setIndex((prev) => (prev + 1) % STEPS.length)
-    }, 1500)
+    const id = window.setInterval(() => setI((p) => (p + 1) % STAGES.length), 1600)
     return () => window.clearInterval(id)
   }, [reduced])
 
-  const current = STEPS[index]
+  const current = STAGES[i]
 
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="panel-dark mt-10"
+      transition={{ duration: 0.4 }}
+      className="panel relative mt-8 overflow-hidden p-8"
     >
-      <div className="flex items-center gap-2 text-[var(--accent-soft)]">
-        <Activity size={14} strokeWidth={2.4} className="animate-pulse" aria-hidden />
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em]">
-          Building the brief
+      {/* header */}
+      <div className="flex items-center gap-2 text-[var(--amber-soft)]">
+        <Activity size={13} strokeWidth={2.4} aria-hidden />
+        <p className="mono text-[10px] font-semibold uppercase tracking-[0.28em]">
+          Running the cockpit
         </p>
+        <span className="ml-1 h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--amber)]" aria-hidden />
       </div>
 
-      <div className="mt-6 min-h-[72px]">
+      {/* rotating stage */}
+      <div className="mt-6 min-h-[88px]">
         <AnimatePresence mode="wait">
           <motion.div
             key={current.title}
@@ -54,25 +65,44 @@ export function LoadingState({ question }) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="font-display text-3xl font-semibold tracking-[-0.01em] text-[var(--text-inverse)] md:text-[40px]">
+            <p className="font-display text-[34px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-hi)] md:text-[44px]">
               {current.title}…
             </p>
-            <p className="mt-2 text-sm leading-7 text-white/68">{current.body}</p>
+            <p className="mt-2 text-[14px] leading-7 text-[var(--text-dim)]">
+              {current.body}
+            </p>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <div className="mt-8 flex items-center gap-2">
-        {STEPS.map((step, i) => (
+      {/* scan bar */}
+      <div className="relative mt-8 h-9 overflow-hidden rounded-full border border-[var(--line)] bg-[rgba(8,11,16,0.6)]">
+        <div className="scan-sweep" />
+        <div className="absolute inset-0 flex items-center justify-between px-4">
+          <p className="mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--text-mute)]">
+            <Scan className="mr-1 inline-block" size={10} strokeWidth={2.4} />
+            Pipeline
+          </p>
+          <p className="mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--text-mute)]">
+            Stage {i + 1} / {STAGES.length}
+          </p>
+        </div>
+      </div>
+
+      {/* stage indicators */}
+      <div className="mt-5 flex items-center gap-2">
+        {STAGES.map((s, idx) => (
           <span
-            key={step.title}
-            className="h-1 flex-1 overflow-hidden rounded-full bg-white/8"
+            key={s.title}
+            className={cn(
+              "h-1 flex-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.06)]"
+            )}
           >
             <motion.span
-              className="block h-full rounded-full bg-[var(--accent-soft)]"
+              className="block h-full rounded-full bg-gradient-to-r from-[var(--amber)] via-[var(--copper-bright)] to-[var(--amber)]"
               initial={{ width: "0%" }}
               animate={{
-                width: i < index ? "100%" : i === index ? "58%" : "0%",
+                width: idx < i ? "100%" : idx === i ? "60%" : "0%",
               }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             />
@@ -80,12 +110,13 @@ export function LoadingState({ question }) {
         ))}
       </div>
 
+      {/* current question echo */}
       {question ? (
-        <div className="mt-8 rounded-2xl border border-white/8 bg-white/4 px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/50">
-            Current question
+        <div className="mt-8 rounded-xl border border-[var(--line)] bg-[rgba(255,255,255,0.03)] px-4 py-3">
+          <p className="mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--text-mute)]">
+            Ticket in flight
           </p>
-          <p className="mt-2 text-sm leading-7 text-white/82">{question}</p>
+          <p className="mt-2 text-[14px] leading-7 text-[var(--text)]">{question}</p>
         </div>
       ) : null}
     </motion.section>

@@ -2,10 +2,12 @@ import { motion, useReducedMotion } from "framer-motion"
 
 import { cn } from "../../lib/cn"
 
-// Paired horizontal bar chart. Takes two values, normalizes them against
-// the larger of the two, and renders two bars with the same scale. Used
-// for the "at 10k tickets/hour" math — latency, cost, F1 — to make the
-// tradeoff feel physical instead of typographic.
+/*
+ * Paired horizontal bar chart. Normalises both values against the larger,
+ * then animates each bar width in over ~900ms. Labels render to the left,
+ * formatted values render to the right, and each row carries its own
+ * colour so the "winner" reads instantly.
+ */
 
 export function BarCompare({
   label,
@@ -13,65 +15,63 @@ export function BarCompare({
   leftLabel,
   leftValue,
   leftDisplay,
+  leftTone = "sage",
   rightLabel,
   rightValue,
   rightDisplay,
-  tone = "contrast",
+  rightTone = "vermilion",
   className,
 }) {
   const reduced = useReducedMotion()
-  const safeLeft = typeof leftValue === "number" && leftValue > 0 ? leftValue : 0
-  const safeRight = typeof rightValue === "number" && rightValue > 0 ? rightValue : 0
-  const max = Math.max(safeLeft, safeRight, 1e-9)
-  const leftPct = (safeLeft / max) * 100
-  const rightPct = (safeRight / max) * 100
-
-  const leftColor = tone === "winner-left" ? "var(--signal-strong-ink)" : "var(--text-inverse)"
-  const rightColor = tone === "winner-left" ? "var(--signal-alert-ink)" : "var(--accent-strong)"
+  const lv = typeof leftValue === "number" && leftValue > 0 ? leftValue : 0
+  const rv = typeof rightValue === "number" && rightValue > 0 ? rightValue : 0
+  const max = Math.max(lv, rv, 1e-9)
+  const lp = (lv / max) * 100
+  const rp = (rv / max) * 100
 
   return (
     <div className={cn("grid gap-3", className)}>
       <div className="flex items-baseline justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/54">
+        <p className="mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-dim)]">
           {label}
         </p>
-        {unit ? <p className="mono text-[11px] text-white/42">{unit}</p> : null}
+        {unit ? (
+          <p className="mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-mute)]">{unit}</p>
+        ) : null}
       </div>
-
       <div className="grid gap-2.5">
-        <Row
-          name={leftLabel}
-          pct={leftPct}
-          color={leftColor}
-          display={leftDisplay}
-          reduced={reduced}
-        />
-        <Row
-          name={rightLabel}
-          pct={rightPct}
-          color={rightColor}
-          display={rightDisplay}
-          reduced={reduced}
-        />
+        <Row name={leftLabel} pct={lp} tone={leftTone} display={leftDisplay} reduced={reduced} />
+        <Row name={rightLabel} pct={rp} tone={rightTone} display={rightDisplay} reduced={reduced} />
       </div>
     </div>
   )
 }
 
-function Row({ name, pct, color, display, reduced }) {
+function Row({ name, pct, tone, display, reduced }) {
+  const gradient =
+    tone === "vermilion"
+      ? "linear-gradient(90deg, var(--vermilion-deep), var(--vermilion))"
+      : tone === "copper"
+        ? "linear-gradient(90deg, var(--bronze-deep), var(--copper))"
+        : tone === "cyan"
+          ? "linear-gradient(90deg, var(--cyan-deep), var(--cyan))"
+          : tone === "slate"
+            ? "linear-gradient(90deg, #55606c, #7b8794)"
+            : "linear-gradient(90deg, var(--sage-deep), var(--sage))"
+
   return (
-    <div className="grid grid-cols-[90px_1fr_auto] items-center gap-3">
-      <p className="font-display text-sm font-semibold text-white/82">{name}</p>
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/6">
+    <div className="grid grid-cols-[84px_1fr_auto] items-center gap-3">
+      <p className="font-display text-[13px] font-semibold text-[var(--text-hi)]">{name}</p>
+      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[rgba(255,255,255,0.05)]">
         <motion.div
           className="h-full rounded-full"
-          style={{ background: color }}
+          style={{ background: gradient }}
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
-          transition={{ duration: reduced ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reduced ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <p className="mono min-w-[72px] text-right text-sm font-semibold text-white/92">
+      <p className="mono min-w-[76px] text-right text-[13px] font-semibold text-[var(--text-hi)]">
         {display}
       </p>
     </div>

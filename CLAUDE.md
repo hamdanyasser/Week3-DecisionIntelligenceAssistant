@@ -4,18 +4,18 @@
 
 ---
 
-## 🚨 First thing — rotate the exposed key
+## 🔑 LLM credentials
 
-An OpenAI API key was previously written into the on-disk `.env` at the repo root. It was **never committed to git** (`.env` is gitignored and `git ls-files .env` / `git log -- .env` both return empty), but the file existed in the working tree, so the key must be treated as compromised.
+The `LLM_API_KEY` in `.env` is a **bootcamp-provided shared key** from the instructor,
+not a personal key. It lives only in the gitignored `.env` (confirmed — `.env` is in
+`.gitignore` and `git log -- .env` is empty). Treat it like any secret: don't commit
+it, don't fork it to a public workspace, and if the instructor rotates the key just
+paste the new value into `LLM_API_KEY=` and run:
 
-**Action now (you have to do this — I cannot):**
-
-1. Sign in to https://platform.openai.com/api-keys and **revoke** the key starting with `sk-proj-irzF…`.
-2. Issue a new key.
-3. Open `.env` at the repo root and paste the new key into `LLM_API_KEY=`.
-4. Run `python scripts/check_no_secrets.py` — it should print `check_no_secrets: clean`.
-
-Until you do step 1, **assume a stranger can bill against that key**.
+```bash
+docker compose up -d backend   # recreate, not just restart, to pick up .env
+python scripts/check_no_secrets.py   # should print: check_no_secrets: clean
+```
 
 ---
 
@@ -110,32 +110,86 @@ This tool turns all three into one query flow with one answer. The side-effect �
 
 ---
 
-## Design direction
+## Design direction (v0.3 — cinematic command-center)
 
-Editorial on top, cinematic underneath.
+The first redesign pass (v0.2) was editorial — cream panels, warm ink, tasteful
+but ultimately "academic dashboard" energy. **That direction is dead.** v0.3 is
+fully dark, intentionally cinematic, and feels like an AI operations product
+you'd pay for — not a bootcamp submission.
 
-- **Type:** Fraunces (display) + Manrope (body). The display face carries warmth; the body face carries precision. Do not swap either.
-- **Palette:** warm ink on bone, with a near-black panel for the hero and cockpit. One signal hue (amber for *weak match*, green for *strong match*, red for *urgent*).
-- **Spacing:** 8-pt grid, 40/80/120px section rhythm. Panels breathe.
-- **Motion:** `framer-motion`. Entrance fades, 60ms stagger, `ease: [0.22, 1, 0.36, 1]`. Gauges animate from 0 → value over ~900ms. Stakes counter ticks on hero mount. Everything respects `prefers-reduced-motion`.
-- **Icons:** `lucide-react`, tree-shaken per-icon.
-- **Charts:** hand-rolled SVG (gauges, bar compares, latency bars). No chart library. Every `<path>` is explainable.
+### What was wrong with v0.2
+
+- Beige / porcelain panels on a dark hero made the results read like a report.
+- QueryComposer was light and generic — looked like a Tailwind demo.
+- Evidence cards were cream with no visual hierarchy — couldn't tell at a glance
+  whether a match was strong or weak.
+- No visual spine connecting the stages — the story had to be reassembled mentally.
+- Recommendation read like a consulting deck, not a verdict.
+- Loading state was static text. No cinematic drama.
+- Copy still had meta-commentary about "the demo", not the user.
+
+### v0.3 palette (art-directed)
+
+| Role | Colour | Hex |
+|---|---|---|
+| Canvas (base) | Deep Obsidian | `#080B10` |
+| Canvas (mid) | Charcoal Navy | `#101722` |
+| Canvas (upper) | Soft Graphite | `#1B2430` |
+| Signature accent | Burnt Copper / Molten Amber | `#B86A3A` / `#E0A458` |
+| Evidence signal | Evidence Cyan | `#78C7D6` |
+| Urgency signal | Urgent Vermilion | `#D84A3A` |
+| Trust / verdict | Trust Sage | `#6FAF8A` |
+| Caution (weak match) | Caution Ochre | `#C9973F` |
+| Unavailable | Unavailable Slate | `#7B8794` |
+| Rare porcelain (evidence warm bg) | Warm Porcelain | `#F7F1E8` |
+| Ink on dark | Ink White | `#F8F4ED` |
+
+The full canonical values live in [frontend/src/styles/tokens.css](frontend/src/styles/tokens.css).
+No generic AI SaaS purple-blue gradients. Copper is the product's identity,
+cyan/vermilion/sage are strict semantic signals.
+
+### Type & motion
+
+- **Type:** Fraunces (display) + Inter (body) + JetBrains Mono (data). Inter
+  replaces Manrope for tighter metrics on numbers and UI labels. Mono is reserved
+  for distances, latencies, correlation IDs, and any telemetry.
+- **Motion:** `framer-motion`. Entrance fades (`ease-out-quint`, 80ms stagger),
+  gauges sweep 0→value over ~950ms, scan-line sweeps across the loading bar,
+  stakes counters ease via `requestAnimationFrame`. Everything respects
+  `prefers-reduced-motion`.
+- **Icons:** `lucide-react`, per-icon import only.
+- **Charts:** still hand-rolled SVG — Gauge, BarCompare, DecisionPath, radar
+  decoration. No chart library. Each path is defensible line-by-line.
 
 ---
 
-## Storytelling flow
+## Storytelling flow (v0.3)
 
 ```
-STAKES      →  10,000 tickets an hour. Four percent are urgent.
-ASK         →  Paste a real ticket. One button.
-EVIDENCE    →  Ranked past cases. Weak matches are visibly degraded.
-ANSWERS     →  RAG vs non-RAG, side-by-side, with citations.
-URGENCY     →  ML gauge vs LLM gauge, mirrored.
-THE MATH    →  At 10k/hour, one is free, the other is $10.
-RECEIPTS    →  Prompts, labels, leakage, threshold — on demand.
+STAKES       →  Hero: 10k tickets/hour, 4% urgent, $10/hour if you run LLM on all.
+                Radar decoration, copper accent, ticker-stats in signal colors.
+ASK          →  Dark QueryComposer. Copper "Run the cockpit" button.
+DECISION PATH→  Five-node spine lights up left→right as stages complete.
+EVIDENCE     →  Dark cards with a cyan rail on strong matches.
+                Distance landscape meter shows best-distance vs threshold.
+                Weak matches go dashed + dimmed.
+ANSWERS      →  Split-screen duel, VS chip between them.
+                RAG is cyan-lit ("grounded/ungrounded"); non-RAG is neutral.
+                Copy buttons on each. Honest status panels on failure.
+URGENCY      →  Two mirrored gauges with a central VS axis.
+                Sage "agreement" or vermilion "conflict" badge up top.
+                Gauge rings in vermilion (urgent) or sage (normal).
+THE MATH     →  Three paired bars: compute time, $/hour, urgent F1.
+                LLM column blank where metrics don't exist (no fabrication).
+VERDICT      →  VerdictStamp panel — sage tint, rotated "SHIP v0.3" seal,
+                strategy seals (answer / triage), rationale list.
+RECEIPTS     →  Slide-in drawer: labeling rule, known leakage, distance
+                threshold, verbatim system prompt, correlation ID.
 ```
 
-Ascending commitment: the reviewer gets *proof*, then *judgment*, then *a defensible call*, then *the mechanism*. The empty state previews this arc. The loading state narrates it in real time.
+Ascending commitment: the reviewer gets *stakes → proof → judgment → a defensible
+call → the mechanism*. Empty state previews the shape. Loading state scans like
+telemetry is moving.
 
 ---
 
@@ -304,21 +358,39 @@ This is **exactly** the honesty the brief demands. When a reviewer asks "is your
 
 ---
 
-## What changed in this redesign — file by file
+## What changed in v0.3 — file by file
 
-**Frontend (complete rebuild):**
-- `pages/HomePage.jsx` — reduced to pure composition, all sub-components extracted.
-- `components/hero/Hero.jsx`, `hero/StakesCounter.jsx` — cinematic cold open.
-- `components/query/QueryComposer.jsx` — quiet premium form with sample chips + submit-on-Enter.
-- `components/results/DecisionCockpit.jsx` — the centerpiece: all four outputs in one viewport.
-- `components/results/{EvidencePanel,AnswerDuel,UrgencyGauges,TheMath,ReceiptsDrawer}.jsx` — replaces the old sequential result panels.
-- `components/viz/{Gauge,BarCompare,LatencyBar}.jsx` — hand-rolled SVG.
-- `components/states/{EmptyState,LoadingState,ErrorState}.jsx` — rewritten with staged narrative.
-- `components/ui/{Button,Card,Badge,CopyButton}.jsx` — design primitives.
-- `components/layout/BackgroundFX.jsx` — subtle grain + aurora.
-- `lib/motion.js` — shared framer-motion variants.
-- `styles/globals.css`, `styles/tokens.css` — tightened.
-- `package.json` — `framer-motion`, `lucide-react`, `clsx`.
+**Frontend (second full rebuild, dark cinematic direction):**
+- `styles/tokens.css` — new palette (obsidian / copper / cyan / sage / vermilion).
+- `styles/globals.css` — dark surface system, signal chips, scan-line, pulse-ring.
+- `tailwind.config.js` — swapped Manrope → Inter; added JetBrains Mono.
+- `components/layout/AppShell.jsx` — quiet cockpit header, "Live demo" pulse, versioned nav.
+- `components/layout/BackgroundFX.jsx` — lattice + vignette + grain.
+- `components/hero/Hero.jsx` — cinematic cold open; SVG radar decoration; `ink-copper` gradient text.
+- `components/hero/StakesCounter.jsx` — three tone-colored ticker stats (cyan / vermilion / copper).
+- `components/flow/DecisionPath.jsx` — **NEW** five-stage visual spine with animated fill and per-stage glow.
+- `components/query/QueryComposer.jsx` — dark panel, copper top-edge accent, chip-based top-k, premium "Run the cockpit" button with shimmer.
+- `components/results/DecisionCockpit.jsx` — composes DecisionPath + every section.
+- `components/results/EvidencePanel.jsx` — dark cards, cyan rail on strong matches, weak matches dashed + dimmed, **distance-landscape meter** showing best-distance vs threshold.
+- `components/results/AnswerDuel.jsx` — split-screen duel with central VS chip; RAG gets cyan ring; copy buttons; honest `StatusPanel` for unavailable/malformed/error.
+- `components/results/UrgencyGauges.jsx` — mirrored gauges with central VS axis that reads AGREE / CONFLICT / PENDING; vermilion for urgent, sage for normal.
+- `components/results/TheMath.jsx` — three paired bars (compute time, $/hr, urgent F1). LLM-side shows `unmeasured` rather than a fabricated number.
+- `components/results/VerdictStamp.jsx` — **NEW** climax panel with rotated "SHIP v0.3" seal, strategy seals, rationale list, sage accents.
+- `components/results/ReceiptsDrawer.jsx` — dark, section-coloured icons, verbatim system prompt, correlation ID with copy.
+- `components/states/LoadingState.jsx` — scanning spectrum bar, crossfading stage titles, copper accent.
+- `components/states/EmptyState.jsx` — dark preview trio with tone-colored icons.
+- `components/states/ErrorState.jsx` — dark vermilion-tinted, retry + correlation ID.
+- `components/viz/Gauge.jsx` — tone-aware SVG arc with drop-shadow glow.
+- `components/viz/BarCompare.jsx` — paired horizontal bars with per-row gradient.
+- `components/ui/CopyButton.jsx` — retained (used by Receipts + ErrorState).
+- **Deleted** (absorbed or replaced):
+  - `components/ui/Badge.jsx`, `Button.jsx`, `Card.jsx` — inlined into semantic components as signal chips and tailored buttons.
+  - `components/viz/LatencyBar.jsx` — latency bars live inline inside AnswerDuel / UrgencyGauges.
+
+**Backend:** unchanged in v0.3. The v0.2 hardening (Pydantic LLM validation, XML-
+wrapped RAG context, similarity threshold emission, correlation IDs) is still in
+place and still powers the UI's weak-match degradation, malformed-response state,
+and receipts drawer.
 
 **Backend (minimal, trust-material only):**
 - `backend/app/schemas/llm.py` — new, Pydantic response shapes for LLM outputs.
@@ -338,14 +410,45 @@ This is **exactly** the honesty the brief demands. When a reviewer asks "is your
 
 ---
 
-## Why the redesign is dramatically better
+## Why v0.3 is dramatically better than v0.2
 
-1. **Cinematic first impression.** The stakes counter + staged reveal makes the reviewer feel the problem in 3 seconds, before any UI. The old page opened with "A product-grade decision brief" — a sentence that proves nothing.
-2. **One-glance tradeoff.** The `DecisionCockpit` puts all four outputs and the 10k/hour math in one viewport. The brief's core exercise stops being a scroll-hunt.
-3. **Trust as a feature.** The `ReceiptsDrawer` promotes the honesty story (leakage, weak labels, threshold, prompts) from a README footnote to a visible product surface — the thing that separates this from every vibe-coded student app.
-4. **Motion that serves comprehension.** Gauges animate from 0, so the viewer *feels* a 0.94 confidence. Weak-match cards visibly degrade. Loading staging narrates the pipeline as it runs — no dead air.
-5. **Copy that earns its place.** Every line is user-facing; no more meta-commentary about the demo.
-6. **Defensible dependencies.** Three small libraries, all justifiable in code review. Zero chart libraries. Zero vibe-coded black boxes.
+1. **Reads as a product, not a report.** v0.2 was editorial / beige. v0.3 is dark,
+   cinematic, and signal-coded — the first three seconds tell the reviewer this
+   is a tool, not a submission.
+2. **One visual spine.** The DecisionPath ribbon connects stakes → evidence →
+   answers → urgency → decision so a non-technical viewer understands the
+   pipeline before reading a single paragraph.
+3. **Disagreement is dramatic, not a label.** UrgencyGauges puts a central VS
+   axis between two mirrored gauges. An ML/LLM conflict reads as a red axis
+   instantly — the exact product point the brief is chasing.
+4. **Evidence feels like proof.** Cyan rail on strong matches, dashed + dimmed
+   on weak ones, and a live distance-landscape bar plotting best-distance vs
+   threshold. "What is 0.5 vs 1.15?" is answered visually, not in words.
+5. **The verdict has a stamp.** VerdictStamp is the climax — a sage seal with
+   the word SHIP, two strategy seals, and rationale in ordered chips. It
+   **feels** like the system decided something.
+6. **Honest failure looks premium.** The AnswerDuel `StatusPanel` turns 401 or
+   `malformed` into a designed state — "Hosted model standby", "Malformed model
+   response", etc. Reviewers reading a failing LLM day see the product
+   *handling* it, not a broken UI.
+7. **Defensible by accident.** The palette avoids generic AI purple-blue; the
+   dependency list is the same three libraries (framer-motion, lucide-react,
+   clsx); every chart is still hand-rolled SVG.
+
+### How to explain the new UI/UX to an instructor (60 seconds)
+
+> The page opens on a dark command-center hero with three ticker stats — 10,000
+> tickets/hour, 400 urgent ones, $10/hour if you ran the LLM on every ticket. The
+> copper accent is our product identity. Below it is a single textarea and a
+> copper "Run the cockpit" button. When it runs, a five-stage timeline lights up
+> at the top — stakes, evidence, answers, urgency, decision — and the sections
+> below it map exactly to that spine. Evidence cards use cyan, urgency uses
+> vermilion, the verdict uses sage. Two mirrored gauges show ML vs LLM with a
+> central VS; if they disagree the whole axis turns vermilion. The math panel
+> scales latency and cost to 10k/hour so the cost story is physical, not typed.
+> The verdict panel has a rotated SHIP seal. Everything ends with a "receipts"
+> drawer exposing the labeling rule, leakage, threshold, and prompt — which is
+> the honesty story the brief explicitly asks for.
 
 ---
 

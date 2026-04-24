@@ -7,27 +7,34 @@ export function AppShell({ children }) {
     <main className="app-shell">
       <BackgroundFX />
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-6 pb-20 pt-8 md:px-10 md:pt-10 xl:px-14">
-        <header className="flex items-center justify-between pb-6">
-          <div className="flex items-center gap-3 text-[var(--text-inverse)]">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/14 bg-white/5">
-              <Sparkles size={15} strokeWidth={2.2} aria-hidden />
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-6 pb-24 pt-7 md:px-10 md:pt-9 xl:px-14">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line-copper)] bg-[rgba(184,106,58,0.1)]">
+              <Sparkles size={14} strokeWidth={2.2} className="text-[var(--amber-soft)]" aria-hidden />
             </span>
             <div className="leading-tight">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/54">
+              <p className="mono text-[10px] font-semibold uppercase tracking-[0.34em] text-[var(--text-dim)]">
                 Triage Cockpit
               </p>
-              <p className="mono text-[11px] text-white/42">v0.2 · support operations</p>
+              <p className="mono text-[10px] text-[var(--text-mute)]">
+                v0.3 · support operations
+              </p>
             </div>
           </div>
 
-          <div className="hidden items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/44 md:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--signal-strong-ink)]" aria-hidden />
-            Live demo
+          <div className="hidden items-center gap-4 md:flex">
+            <span className="mono text-[10px] uppercase tracking-[0.3em] text-[var(--text-mute)]">
+              TWCS · 100k cases · weak labels
+            </span>
+            <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--sage)]">
+              <span className="pulse-sage h-1.5 w-1.5 rounded-full bg-[var(--sage)]" aria-hidden />
+              Live demo
+            </span>
           </div>
         </header>
 
-        {children}
+        <div className="mt-6">{children}</div>
       </div>
     </main>
   )

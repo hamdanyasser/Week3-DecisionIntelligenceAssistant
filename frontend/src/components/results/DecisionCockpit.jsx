@@ -1,22 +1,29 @@
 import { useState } from "react"
 import { ScrollText } from "lucide-react"
 
-import { Button } from "../ui/Button"
+import { DecisionPath } from "../flow/DecisionPath"
 import { AnswerDuel } from "./AnswerDuel"
 import { EvidencePanel } from "./EvidencePanel"
 import { ReceiptsDrawer } from "./ReceiptsDrawer"
 import { TheMath } from "./TheMath"
 import { UrgencyGauges } from "./UrgencyGauges"
+import { VerdictStamp } from "./VerdictStamp"
 
-// Composes the full decision view. Each child is a self-contained section
-// that reads from the backend contract. Receipts live in a drawer so the
-// main flow stays visual-first, with the trust story one click away.
+/*
+ * Composition for the full results view.
+ *
+ * DecisionPath at the top is the visual spine — five stages lit up so
+ * the reviewer understands the pipeline before reading anything. Each
+ * section below is a self-contained reading of the same backend payload.
+ */
 
 export function DecisionCockpit({ result }) {
   const [receiptsOpen, setReceiptsOpen] = useState(false)
 
   return (
-    <div className="mt-10 flex flex-col gap-10">
+    <div className="mt-8 flex flex-col gap-8">
+      <DecisionPath activeIndex={4} />
+
       <EvidencePanel retrieval={result?.retrieval} />
 
       <AnswerDuel
@@ -32,21 +39,22 @@ export function DecisionCockpit({ result }) {
       <TheMath
         mlPriority={result?.ml_priority}
         llmPriority={result?.llm_priority}
-        recommendation={result?.recommendation}
       />
 
+      <VerdictStamp recommendation={result?.recommendation} />
+
       <div className="flex flex-col items-center gap-3 py-2 text-center">
-        <Button
-          variant="ghost"
-          size="md"
-          icon={ScrollText}
+        <button
+          type="button"
           onClick={() => setReceiptsOpen(true)}
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[rgba(255,255,255,0.04)] px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--text-hi)] transition hover:bg-[rgba(255,255,255,0.08)]"
         >
+          <ScrollText size={13} strokeWidth={2.2} />
           Open the receipts
-        </Button>
-        <p className="max-w-xl text-xs leading-6 text-[var(--text-muted)]">
-          Labeling rule, known leakage, distance threshold, and the verbatim
-          system prompt. Everything a reviewer will ask to see.
+        </button>
+        <p className="max-w-xl text-[12px] leading-6 text-[var(--text-mute)]">
+          Labeling rule, known leakage, distance threshold, and the verbatim system
+          prompt. Everything a reviewer will ask to see.
         </p>
       </div>
 

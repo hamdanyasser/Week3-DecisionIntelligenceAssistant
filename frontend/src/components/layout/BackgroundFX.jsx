@@ -1,13 +1,16 @@
-// Ambient background: a subtle grid, a warm aurora glow, and a grain
-// overlay. All three are pointer-events-none and respect prefers-reduced-motion
-// because they do not animate — they are purely static depth.
+// Ambient background. Three static layers, all pointer-events-none:
+//   1. Lattice grid (subtle)
+//   2. Vignette (focuses the eye)
+//   3. Grain (breaks up flat color)
+//
+// None animate, so reduced-motion is a no-op.
 
 export function BackgroundFX() {
   return (
     <>
-      <div className="app-shell-grid" aria-hidden />
-      <div className="app-shell-aurora" aria-hidden />
-      <div className="grain-overlay" aria-hidden />
+      <div className="shell-lattice" aria-hidden />
+      <div className="shell-vignette" aria-hidden />
+      <div className="shell-grain" aria-hidden />
     </>
   )
 }

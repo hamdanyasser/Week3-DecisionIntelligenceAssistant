@@ -1,52 +1,85 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+/*
+ * Cinematic command-center palette.
+ *
+ * Backgrounds: obsidian → charcoal navy → graphite gradient.
+ * Accents: copper / amber as product identity (used sparingly).
+ * Semantic signals: cyan = evidence, sage = trust, vermilion = urgency,
+ *                   ochre = caution, slate = unavailable.
+ * Text: warm ink-white against dark; deep ink against rare porcelain.
+ */
 
 :root {
-  --bg-primary: #f5ecdf;
-  --bg-secondary: #e5d1b6;
-  --bg-tertiary: #d7bea0;
-  --canvas-ink: #0d131d;
-  --canvas-ink-2: #141d2c;
-  --canvas-ink-3: #1c2739;
-  --surface-paper: rgba(255, 250, 243, 0.96);
-  --surface-paper-soft: rgba(255, 248, 239, 0.78);
-  --surface-paper-muted: rgba(255, 246, 235, 0.58);
-  --surface-ink: rgba(13, 19, 29, 0.96);
-  --surface-ink-soft: rgba(20, 29, 44, 0.9);
-  --line-soft: rgba(16, 23, 34, 0.09);
-  --line-strong: rgba(16, 23, 34, 0.16);
-  --line-bronze: rgba(195, 142, 79, 0.28);
-  --line-inverse: rgba(255, 255, 255, 0.08);
-  --line-inverse-strong: rgba(255, 255, 255, 0.14);
-  --text-primary: #17202d;
-  --text-secondary: #495567;
-  --text-muted: #7a8596;
-  --text-inverse: #f8f3ec;
-  --text-inverse-soft: rgba(248, 243, 236, 0.74);
-  --text-inverse-muted: rgba(248, 243, 236, 0.48);
-  --accent-soft: #efd7b3;
-  --accent-strong: #c38e4f;
-  --accent-deep: #875421;
-  --signal-strong-soft: #e5f3e8;
-  --signal-strong-ink: #2e7b55;
-  --signal-weak-soft: #faefda;
-  --signal-weak-ink: #986515;
-  --signal-alert-soft: #f8e1e4;
-  --signal-alert-ink: #9d3640;
-  --signal-cool-soft: #e4edf7;
-  --signal-cool-ink: #385a8a;
-  /* legacy aliases kept for any pre-existing consumers */
-  --success-soft: var(--signal-strong-soft);
-  --success-ink: var(--signal-strong-ink);
-  --warn-soft: var(--signal-weak-soft);
-  --warn-ink: var(--signal-weak-ink);
-  --danger-soft: var(--signal-alert-soft);
-  --danger-ink: var(--signal-alert-ink);
-  --shadow-soft: rgba(18, 24, 34, 0.12);
-  --shadow-strong: rgba(18, 24, 34, 0.24);
-  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --radius-lg: 34px;
-  --radius-xl: 40px;
-  --radius-md: 28px;
-  --radius-sm: 18px;
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Canvas */
+  --obsidian: #080b10;
+  --obsidian-2: #0c1119;
+  --charcoal: #101722;
+  --graphite: #1b2430;
+  --graphite-2: #242f3e;
+
+  /* Surfaces */
+  --surface-0: rgba(8, 11, 16, 0.94);
+  --surface-1: rgba(16, 23, 34, 0.86);
+  --surface-2: rgba(27, 36, 48, 0.78);
+  --surface-3: rgba(36, 47, 62, 0.7);
+  --surface-raised: rgba(255, 255, 255, 0.04);
+  --surface-raised-2: rgba(255, 255, 255, 0.07);
+
+  /* Porcelain (used only where evidence needs warm contrast) */
+  --porcelain: #f7f1e8;
+  --porcelain-2: #ece2d2;
+  --sandstone: #e7d8c3;
+
+  /* Lines */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --line-copper: rgba(184, 106, 58, 0.34);
+  --line-cyan: rgba(120, 199, 214, 0.32);
+  --line-sage: rgba(111, 175, 138, 0.32);
+  --line-vermilion: rgba(216, 74, 58, 0.36);
+
+  /* Signature accent — copper / amber */
+  --copper: #b86a3a;
+  --copper-bright: #d08456;
+  --amber: #e0a458;
+  --amber-soft: #f3c98a;
+  --bronze-deep: #7a4b2b;
+
+  /* Semantic signals */
+  --cyan: #78c7d6;
+  --cyan-deep: #3e8fa2;
+  --sage: #6faf8a;
+  --sage-deep: #3f7b5c;
+  --vermilion: #d84a3a;
+  --vermilion-deep: #9a2c21;
+  --ochre: #c9973f;
+  --slate: #7b8794;
+
+  /* Text */
+  --text-hi: #f8f4ed;
+  --text: #e4e1d9;
+  --text-dim: #a8b0ba;
+  --text-mute: #6c7683;
+  --text-on-light: #111827;
+
+  /* Shadows */
+  --shadow-deep: 0 34px 88px rgba(0, 0, 0, 0.46);
+  --shadow-soft: 0 18px 42px rgba(0, 0, 0, 0.28);
+  --shadow-copper: 0 18px 48px rgba(184, 106, 58, 0.16);
+  --shadow-cyan: 0 18px 48px rgba(120, 199, 214, 0.18);
+  --shadow-sage: 0 22px 52px rgba(111, 175, 138, 0.22);
+  --shadow-vermilion: 0 22px 52px rgba(216, 74, 58, 0.22);
+
+  /* Radii */
+  --r-xs: 10px;
+  --r-sm: 16px;
+  --r-md: 22px;
+  --r-lg: 28px;
+  --r-xl: 34px;
+  --r-2xl: 44px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sharp: cubic-bezier(0.6, 0.01, 0.1, 1);
 }
