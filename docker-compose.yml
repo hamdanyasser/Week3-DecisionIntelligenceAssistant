@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FILE_PATH: ${LOG_FILE_PATH:-/data/logs/api.log}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4.1-mini}
+      LLM_INPUT_PRICE_PER_1K_TOKENS: ${LLM_INPUT_PRICE_PER_1K_TOKENS:-}
+      LLM_OUTPUT_PRICE_PER_1K_TOKENS: ${LLM_OUTPUT_PRICE_PER_1K_TOKENS:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      CHROMA_PERSIST_DIR: /data/chroma
+      CHROMA_COLLECTION_NAME: ${CHROMA_COLLECTION_NAME:-twcs_support_pairs_v1}
+      MODEL_ARTIFACT_PATH: /app/artifacts/ml/baseline.joblib
+      MODEL_METADATA_PATH: /app/artifacts/ml/baseline_metadata.json
+      PROCESSED_DATASET_PATH: /app/data/processed/twcs_support_pairs_v1.csv
+      RETRIEVAL_ARTIFACT_PATH: /app/artifacts/retrieval/embedding_pipeline.joblib
+      RETRIEVAL_METADATA_PATH: /app/artifacts/retrieval/index_metadata.json
+      RETRIEVAL_CORPUS_LIMIT: ${RETRIEVAL_CORPUS_LIMIT:-20000}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - chroma_data:/data/chroma
+      - app_logs:/data/logs
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  chroma_data:
+  app_logs:

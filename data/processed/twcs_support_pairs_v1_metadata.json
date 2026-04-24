@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-04-21T15:35:54.730111+00:00",
+  "source_dataset_slug": "thoughtvector/customer-support-on-twitter",
+  "source_file": "data\\raw\\twcs.csv",
+  "top_handle_limit": 10,
+  "max_pairs_per_handle": 10000,
+  "random_seed": 42,
+  "selected_company_handles": [
+    "AmazonHelp",
+    "AppleSupport",
+    "Uber_Support",
+    "SpotifyCares",
+    "AmericanAir",
+    "Delta",
+    "TMobileHelp",
+    "comcastcares",
+    "SouthwestAir",
+    "VirginTrains"
+  ],
+  "selected_company_pair_counts_before_sampling": {
+    "AmazonHelp": 154915,
+    "AppleSupport": 106567,
+    "Uber_Support": 55161,
+    "SpotifyCares": 41574,
+    "AmericanAir": 36278,
+    "Delta": 36040,
+    "TMobileHelp": 33793,
+    "comcastcares": 30217,
+    "SouthwestAir": 28212,
+    "VirginTrains": 26254
+  },
+  "final_row_count": 100000,
+  "label_distribution": {
+    "normal": 96285,
+    "urgent": 3715
+  },
+  "signal_distribution": {
+    "none": 96285,
+    "explicit_urgency": 1325,
+    "payment_or_security_risk": 516,
+    "service_blocker": 1553,
+    "travel_disruption": 321
+  },
+  "reply_map_stats": {
+    "rows_scanned": 2811774,
+    "reply_candidates_considered": 1266942,
+    "reply_rows_skipped_missing_parent": 6989,
+    "reply_rows_skipped_missing_text": 0,
+    "reply_rows_skipped_bad_timestamp": 0
+  },
+  "pair_count_stats": {
+    "inbound_rows_scanned": 1537843,
+    "inbound_rows_with_direct_reply": 1164365,
+    "inbound_rows_skipped_missing_text": 0,
+    "inbound_rows_skipped_bad_timestamp": 0,
+    "pairs_skipped_negative_response_time": 0
+  },
+  "weak_label_rule": {
+    "urgent": [
+      {
+        "signal": "explicit_urgency",
+        "pattern": "\\b(urgent|asap|immediately|right now|emergency|help now|still no response)\\b"
+      },
+      {
+        "signal": "service_blocker",
+        "pattern": "\\b(account locked|locked out|can't log in|cannot log in|cant log in|can't sign in|cannot sign in|cant sign in|can't access|cannot access|cant access|not working|stopped working|service is down|site is down|app is down|outage|error code|no service)\\b"
+      },
+      {
+        "signal": "payment_or_security_risk",
+        "pattern": "\\b(unauthorized|fraud|hacked|hack|compromised|stolen|charged twice|double charged|wrong charge)\\b"
+      },
+      {
+        "signal": "travel_disruption",
+        "pattern": "\\b(missed my flight|flight cancelled|flight canceled|flight delayed|train cancelled|train canceled|train delayed|stranded)\\b"
+      }
+    ],
+    "normal": "Any inbound tweet that does not match one of the urgent patterns."
+  }
+}

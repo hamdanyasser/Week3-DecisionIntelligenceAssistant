@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decision-intelligence-backend"
+version = "0.1.0"
+description = "FastAPI backend for the Decision Intelligence Assistant."
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "chromadb==0.4.24",
+    "fastapi==0.115.12",
+    "httpx==0.28.1",
+    "joblib==1.4.2",
+    "onnxruntime==1.18.1",
+    "pandas==2.2.3",
+    "pydantic-settings==2.9.1",
+    "python-dotenv==1.1.0",
+    "scikit-learn==1.5.2",
+    "uvicorn[standard]==0.34.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.5",
+    "pytest-asyncio==0.26.0",
+    "ruff==0.11.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

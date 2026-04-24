@@ -1,0 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  --bg-primary: #f5ecdf;
+  --bg-secondary: #e5d1b6;
+  --bg-tertiary: #d7bea0;
+  --canvas-ink: #0d131d;
+  --canvas-ink-2: #141d2c;
+  --canvas-ink-3: #1c2739;
+  --surface-paper: rgba(255, 250, 243, 0.96);
+  --surface-paper-soft: rgba(255, 248, 239, 0.78);
+  --surface-paper-muted: rgba(255, 246, 235, 0.58);
+  --surface-ink: rgba(13, 19, 29, 0.96);
+  --surface-ink-soft: rgba(20, 29, 44, 0.9);
+  --line-soft: rgba(16, 23, 34, 0.09);
+  --line-strong: rgba(16, 23, 34, 0.16);
+  --line-bronze: rgba(195, 142, 79, 0.28);
+  --line-inverse: rgba(255, 255, 255, 0.08);
+  --line-inverse-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #17202d;
+  --text-secondary: #495567;
+  --text-muted: #7a8596;
+  --text-inverse: #f8f3ec;
+  --text-inverse-soft: rgba(248, 243, 236, 0.74);
+  --text-inverse-muted: rgba(248, 243, 236, 0.48);
+  --accent-soft: #efd7b3;
+  --accent-strong: #c38e4f;
+  --accent-deep: #875421;
+  --signal-strong-soft: #e5f3e8;
+  --signal-strong-ink: #2e7b55;
+  --signal-weak-soft: #faefda;
+  --signal-weak-ink: #986515;
+  --signal-alert-soft: #f8e1e4;
+  --signal-alert-ink: #9d3640;
+  --signal-cool-soft: #e4edf7;
+  --signal-cool-ink: #385a8a;
+  /* legacy aliases kept for any pre-existing consumers */
+  --success-soft: var(--signal-strong-soft);
+  --success-ink: var(--signal-strong-ink);
+  --warn-soft: var(--signal-weak-soft);
+  --warn-ink: var(--signal-weak-ink);
+  --danger-soft: var(--signal-alert-soft);
+  --danger-ink: var(--signal-alert-ink);
+  --shadow-soft: rgba(18, 24, 34, 0.12);
+  --shadow-strong: rgba(18, 24, 34, 0.24);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --radius-lg: 34px;
+  --radius-xl: 40px;
+  --radius-md: 28px;
+  --radius-sm: 18px;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}

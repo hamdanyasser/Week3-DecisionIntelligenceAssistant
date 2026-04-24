@@ -1,0 +1,153 @@
+{
+  "generated_at": "2026-04-21T16:48:41.639294+00:00",
+  "dataset_path": "data\\processed\\twcs_support_pairs_v1.csv",
+  "model_artifact_path": "artifacts\\ml\\baseline.joblib",
+  "selection_metric": "f1_urgent",
+  "chosen_model": "logistic_regression",
+  "chosen_estimator_class": "LogisticRegression",
+  "target_column": "weak_priority_label",
+  "text_input_column": "inbound_text_clean",
+  "label_definition": {
+    "urgent": "Weak supervision proxy from the documented urgent-rule matcher.",
+    "normal": "Weak supervision proxy for all remaining rows."
+  },
+  "feature_engineering": [
+    "TF-IDF over inbound_text_clean using unigrams and bigrams.",
+    "text_length_chars from inbound_text_clean.",
+    "word_count from inbound_text_clean.",
+    "exclamation_count from inbound_text_clean.",
+    "explicit_urgency_keyword_flag from inbound_text_clean."
+  ],
+  "split_strategy": {
+    "type": "stratified_train_validation_test_split",
+    "random_seed": 42,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "train_rows": 69867,
+    "validation_rows": 14972,
+    "test_rows": 14972,
+    "train_label_counts": {
+      "normal": 67266,
+      "urgent": 2601
+    },
+    "validation_label_counts": {
+      "normal": 14415,
+      "urgent": 557
+    },
+    "test_label_counts": {
+      "normal": 14415,
+      "urgent": 557
+    }
+  },
+  "model_results": [
+    {
+      "model_name": "dummy_classifier",
+      "estimator_class": "DummyClassifier",
+      "validation_metrics": {
+        "accuracy": 0.962797,
+        "balanced_accuracy": 0.5,
+        "precision_urgent": 0.0,
+        "recall_urgent": 0.0,
+        "f1_urgent": 0.0,
+        "true_negative": 14415,
+        "false_positive": 0,
+        "false_negative": 557,
+        "true_positive": 0,
+        "predicted_urgent_count": 0,
+        "cost_usd": 0.0,
+        "mean_single_prediction_ms": 2.743985,
+        "fit_seconds": 4.509981
+      },
+      "test_metrics": {
+        "accuracy": 0.962797,
+        "balanced_accuracy": 0.5,
+        "precision_urgent": 0.0,
+        "recall_urgent": 0.0,
+        "f1_urgent": 0.0,
+        "true_negative": 14415,
+        "false_positive": 0,
+        "false_negative": 557,
+        "true_positive": 0,
+        "predicted_urgent_count": 0,
+        "cost_usd": 0.0,
+        "mean_single_prediction_ms": 2.725589
+      }
+    },
+    {
+      "model_name": "logistic_regression",
+      "estimator_class": "LogisticRegression",
+      "validation_metrics": {
+        "accuracy": 0.995525,
+        "balanced_accuracy": 0.979553,
+        "precision_urgent": 0.920962,
+        "recall_urgent": 0.962298,
+        "f1_urgent": 0.941176,
+        "true_negative": 14369,
+        "false_positive": 46,
+        "false_negative": 21,
+        "true_positive": 536,
+        "predicted_urgent_count": 582,
+        "cost_usd": 0.0,
+        "mean_single_prediction_ms": 2.984995,
+        "fit_seconds": 31.606978
+      },
+      "test_metrics": {
+        "accuracy": 0.994857,
+        "balanced_accuracy": 0.976618,
+        "precision_urgent": 0.909556,
+        "recall_urgent": 0.956912,
+        "f1_urgent": 0.932633,
+        "true_negative": 14362,
+        "false_positive": 53,
+        "false_negative": 24,
+        "true_positive": 533,
+        "predicted_urgent_count": 586,
+        "cost_usd": 0.0,
+        "mean_single_prediction_ms": 2.151013
+      }
+    },
+    {
+      "model_name": "complement_nb",
+      "estimator_class": "ComplementNB",
+      "validation_metrics": {
+        "accuracy": 0.968007,
+        "balanced_accuracy": 0.856527,
+        "precision_urgent": 0.552561,
+        "recall_urgent": 0.736086,
+        "f1_urgent": 0.631255,
+        "true_negative": 14083,
+        "false_positive": 332,
+        "false_negative": 147,
+        "true_positive": 410,
+        "predicted_urgent_count": 742,
+        "cost_usd": 0.0,
+        "mean_single_prediction_ms": 1.867087,
+        "fit_seconds": 3.662321
+      },
+      "test_metrics": {
+        "accuracy": 0.966738,
+        "balanced_accuracy": 0.873991,
+        "precision_urgent": 0.536737,
+        "recall_urgent": 0.773788,
+        "f1_urgent": 0.633824,
+        "true_negative": 14043,
+        "false_positive": 372,
+        "false_negative": 126,
+        "true_positive": 431,
+        "predicted_urgent_count": 803,
+        "cost_usd": 0.0,
+        "mean_single_prediction_ms": 5.700718
+      }
+    }
+  ],
+  "limitations": [
+    "The target is a weak label, not a human-verified priority ground truth.",
+    "The explicit_urgency_keyword_flag overlaps with part of the weak-label rule, so some signal leakage is expected.",
+    "The model may partly learn the proxy labeling function rather than true business urgency.",
+    "The processed dataset is sampled from the top 10 company handles, so it is not globally representative of all support traffic.",
+    "The features intentionally stay simple and explainable; this is a baseline, not a final production classifier."
+  ],
+  "cost_note": "Classical ML inference cost is effectively zero dollars per request on local infrastructure.",
+  "review_note": "Choose the winner by validation urgent F1, then report the refit test metrics honestly."
+}
