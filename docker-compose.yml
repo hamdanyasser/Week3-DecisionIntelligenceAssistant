@@ -21,6 +21,7 @@ services:
       RETRIEVAL_METADATA_PATH: /app/artifacts/retrieval/index_metadata.json
       RETRIEVAL_CORPUS_LIMIT: ${RETRIEVAL_CORPUS_LIMIT:-20000}
       RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      RETRIEVAL_MAX_DISTANCE: ${RETRIEVAL_MAX_DISTANCE:-1.15}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost}
     ports:
       - "8000:8000"
