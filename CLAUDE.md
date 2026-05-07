@@ -6,10 +6,10 @@
 
 ## 🔑 LLM credentials
 
-The `LLM_API_KEY` in `.env` is a **bootcamp-provided shared key** from the instructor,
-not a personal key. It lives only in the gitignored `.env` (confirmed — `.env` is in
-`.gitignore` and `git log -- .env` is empty). Treat it like any secret: don't commit
-it, don't fork it to a public workspace, and if the instructor rotates the key just
+The `LLM_API_KEY` in `.env` is a personal API key for an OpenAI-compatible
+provider. It lives only in the gitignored `.env` (confirmed — `.env` is in
+`.gitignore` and `git log -- .env` is empty). Treat it like any secret: don't
+commit it, don't fork it to a public workspace, and if the key is rotated just
 paste the new value into `LLM_API_KEY=` and run:
 
 ```bash
@@ -21,7 +21,7 @@ python scripts/check_no_secrets.py   # should print: check_no_secrets: clean
 
 ## TL;DR — What this is
 
-A production-shaped *support triage cockpit* built on the Week 3 bootcamp brief:
+A production-shaped *support triage cockpit*:
 
 - **Retrieval (RAG):** TF-IDF over 20k paired inbound+reply tweets, persisted in Chroma.
 - **Generation:** RAG answer vs. non-RAG answer via OpenAI-compatible chat endpoint.
@@ -48,7 +48,7 @@ A support operations lead opens this, pastes a ticket, and in 90 seconds has:
 ## Target user
 
 - **Primary (production):** support operations lead who owns the SLA for ~10,000 tickets/day.
-- **Secondary (demo):** bootcamp reviewer who must judge product thinking in five minutes.
+- **Secondary (demo):** anyone evaluating the project who needs to judge product thinking in five minutes.
 
 Every pixel serves both. If a line of copy would confuse the first or bore the second, it gets cut.
 
@@ -62,11 +62,11 @@ Support teams at scale do three things at once and do them badly:
 - draft a grounded answer,
 - decide whether a ticket is urgent enough to escalate.
 
-This tool turns all three into one query flow with one answer. The side-effect — comparing cheap specialized ML against expensive general LLM — is the product thinking the brief wants.
+This tool turns all three into one query flow with one answer. The side-effect — comparing cheap specialized ML against expensive general LLM — is the product thinking that justifies the build.
 
 ---
 
-## What the bootcamp brief requires (and where we meet it)
+## Project requirements (and where we meet them)
 
 | Requirement | Where it lives |
 |---|---|
@@ -112,8 +112,8 @@ This tool turns all three into one query flow with one answer. The side-effect �
 
 ## Design direction (v0.4 — editorial paper)
 
-v0.3 went dark and cinematic. Strong, but aimed at a reviewer; non-technical
-stakeholders found it intimidating. v0.4 pivots to a **white / warm-paper
+v0.3 went dark and cinematic. Strong, but aimed at a technical evaluator;
+non-technical stakeholders found it intimidating. v0.4 pivots to a **white / warm-paper
 editorial** system that reads like a premium magazine — not a Tailwind starter,
 not a dashboard. Copy is simplified throughout so a non-technical reader
 understands every section without jargon.
@@ -153,7 +153,7 @@ Full token set in [frontend/src/styles/tokens.css](frontend/src/styles/tokens.cs
 The first redesign pass (v0.2) was editorial — cream panels, warm ink, tasteful
 but ultimately "academic dashboard" energy. **That direction is dead.** v0.3 is
 fully dark, intentionally cinematic, and feels like an AI operations product
-you'd pay for — not a bootcamp submission.
+you'd pay for — not a class assignment.
 
 ### What was wrong with v0.2
 
@@ -225,7 +225,7 @@ RECEIPTS     →  Slide-in drawer: labeling rule, known leakage, distance
                 threshold, verbatim system prompt, correlation ID.
 ```
 
-Ascending commitment: the reviewer gets *stakes → proof → judgment → a defensible
+Ascending commitment: the viewer gets *stakes → proof → judgment → a defensible
 call → the mechanism*. Empty state previews the shape. Loading state scans like
 telemetry is moving.
 
@@ -276,7 +276,7 @@ telemetry is moving.
 - **Structured LLM output via Pydantic.** The model returns JSON; we validate it; if it's malformed the block renders an honest "malformed response" state instead of garbage.
 - **XML-wrapped retrieved cases in the prompt.** Reduces prompt-injection risk from user-generated historical text.
 - **Correlation ID per request.** Attached to every log line, returned on the response, surfaced in error UI for debuggability.
-- **Cost is `null` when pricing is unknown, not a fake number.** The brief's "no hallucinated metrics" rule.
+- **Cost is `null` when pricing is unknown, not a fake number.** No hallucinated metrics in the UI.
 - **Frontend hand-rolls its charts.** Every SVG element is code the author wrote and can defend line-by-line.
 
 ---
@@ -345,7 +345,7 @@ Selection metric: **validation urgent F1** (not accuracy — the class imbalance
 4. Sampled from the top 10 company handles — not globally representative.
 5. Features intentionally simple and explainable; this is a baseline, not a final classifier.
 
-This is **exactly** the honesty the brief demands. When a reviewer asks "is your model learning urgency or learning your regex?" the answer is: "partly both, and here's the exact feature that causes it."
+When someone asks "is your model learning urgency or learning your regex?" the answer is: "partly both, and here's the exact feature that causes it."
 
 ---
 
@@ -383,7 +383,7 @@ This is **exactly** the honesty the brief demands. When a reviewer asks "is your
 
 ## Code-review risks (and how to defend)
 
-| Reviewer probe | Defense |
+| Likely probe | Defense |
 |---|---|
 | "Did you vibe-code the frontend?" | Every dep is explainable: `framer-motion` (one motion lib), `lucide-react` (icons are SVG components), `clsx` (17 lines of conditional-class merge). All chart SVGs are hand-rolled. |
 | "Why TF-IDF instead of sentence-transformers?" | Explainability + reproducibility on a laptop. Documented in README. |
@@ -471,14 +471,14 @@ and receipts drawer.
 ## Why v0.3 is dramatically better than v0.2
 
 1. **Reads as a product, not a report.** v0.2 was editorial / beige. v0.3 is dark,
-   cinematic, and signal-coded — the first three seconds tell the reviewer this
-   is a tool, not a submission.
+   cinematic, and signal-coded — the first three seconds tell the viewer this
+   is a tool, not a class deliverable.
 2. **One visual spine.** The DecisionPath ribbon connects stakes → evidence →
    answers → urgency → decision so a non-technical viewer understands the
    pipeline before reading a single paragraph.
 3. **Disagreement is dramatic, not a label.** UrgencyGauges puts a central VS
    axis between two mirrored gauges. An ML/LLM conflict reads as a red axis
-   instantly — the exact product point the brief is chasing.
+   instantly — the exact product point worth surfacing.
 4. **Evidence feels like proof.** Cyan rail on strong matches, dashed + dimmed
    on weak ones, and a live distance-landscape bar plotting best-distance vs
    threshold. "What is 0.5 vs 1.15?" is answered visually, not in words.
@@ -487,13 +487,13 @@ and receipts drawer.
    **feels** like the system decided something.
 6. **Honest failure looks premium.** The AnswerDuel `StatusPanel` turns 401 or
    `malformed` into a designed state — "Hosted model standby", "Malformed model
-   response", etc. Reviewers reading a failing LLM day see the product
+   response", etc. Anyone watching a failing LLM day sees the product
    *handling* it, not a broken UI.
 7. **Defensible by accident.** The palette avoids generic AI purple-blue; the
    dependency list is the same three libraries (framer-motion, lucide-react,
    clsx); every chart is still hand-rolled SVG.
 
-### How to explain the new UI/UX to an instructor (60 seconds)
+### How to explain the new UI/UX in 60 seconds
 
 > The page opens on a dark command-center hero with three ticker stats — 10,000
 > tickets/hour, 400 urgent ones, $10/hour if you ran the LLM on every ticket. The
@@ -505,8 +505,8 @@ and receipts drawer.
 > central VS; if they disagree the whole axis turns vermilion. The math panel
 > scales latency and cost to 10k/hour so the cost story is physical, not typed.
 > The verdict panel has a rotated SHIP seal. Everything ends with a "receipts"
-> drawer exposing the labeling rule, leakage, threshold, and prompt — which is
-> the honesty story the brief explicitly asks for.
+> drawer exposing the labeling rule, leakage, threshold, and prompt — the
+> full honesty story made visible in-product.
 
 ---
 
@@ -514,7 +514,7 @@ and receipts drawer.
 
 - **No human-annotated labels.** Priority target is still weak supervision. Flagged in the Receipts drawer and the metadata.
 - **TF-IDF retrieval.** Intentional for explainability; not production-grade recall. Flagged in README.
-- **No public deployment.** Brief calls for both pieces reachable on the internet; that needs a hosting account I don't have. Instructions for Fly.io + Render live in `docs/deploy.md`.
+- **No public deployment included by default.** Compose runs the full stack locally; deploying to Fly.io / Render is straightforward but not pre-wired.
 - **No LLM prompt caching** (future work listed in README).
 - **No query audit history persistence beyond logs** (future work listed in README).
 
@@ -522,13 +522,13 @@ and receipts drawer.
 
 ## How to explain the project — three elevators
 
-**To a non-technical reviewer (30 seconds):**
-> It's a decision cockpit for support operations. You paste a ticket; it pulls the ten most similar past cases, drafts two possible answers, scores the urgency two different ways, and tells you which of the two to trust in production. The whole point of the demo is the tradeoff — the local model is free and two milliseconds, the hosted model is a cent and eight hundred milliseconds. At ten thousand tickets an hour, that's ten dollars and two wall-clock hours. The cockpit makes that decision feel obvious.
+**To a non-technical audience (30 seconds):**
+> It's a decision cockpit for support operations. You paste a ticket; it pulls the ten most similar past cases, drafts two possible answers, scores the urgency two different ways, and tells you which of the two to trust in production. The whole point is the tradeoff — the local model is free and two milliseconds, the hosted model is a cent and eight hundred milliseconds. At ten thousand tickets an hour, that's ten dollars and two wall-clock hours. The cockpit makes that decision feel obvious.
 
-**To an engineering reviewer (60 seconds):**
-> FastAPI backend with a clean routers/schemas/services split. Retrieval is TF-IDF over twenty thousand paired inbound-reply tweets, stored in Chroma persistent mode. ML baseline is a scikit-learn LogReg trained offline on TF-IDF plus four hand-crafted text features; we compare it against a Dummy majority-class baseline and ComplementNB, and we pick the winner by validation urgent F1 because accuracy is a class-imbalance trap. LLM integration is an OpenAI-compatible httpx client with Pydantic-validated JSON output, XML-wrapped retrieved context for injection safety, and exponential-backoff retry. Frontend is a React SPA with framer-motion for choreography and hand-rolled SVG for the gauges — no chart library. Compose brings everything up with one command, named volumes persist Chroma and logs, nginx proxies `/api/*` to the backend. The honest story — weak labels, feature leakage, the 99.5% accuracy is partly learning the regex — is a visible product surface, not a README footnote.
+**To an engineering audience (60 seconds):**
+> FastAPI backend with a clean routers/schemas/services split. Retrieval is TF-IDF over twenty thousand paired inbound-reply tweets, stored in Chroma persistent mode. ML baseline is a scikit-learn LogReg trained offline on TF-IDF plus four hand-crafted text features; compared against a Dummy majority-class baseline and ComplementNB, picking the winner by validation urgent F1 because accuracy is a class-imbalance trap. LLM integration is an OpenAI-compatible httpx client with Pydantic-validated JSON output, XML-wrapped retrieved context for injection safety, and exponential-backoff retry. Frontend is a React SPA with framer-motion for choreography and hand-rolled SVG for the gauges — no chart library. Compose brings everything up with one command, named volumes persist Chroma and logs, nginx proxies `/api/*` to the backend. The honest story — weak labels, feature leakage, the 99.5% accuracy is partly learning the regex — is a visible product surface, not a README footnote.
 
-**To a design reviewer (30 seconds):**
+**To a design audience (30 seconds):**
 > Editorial typography sets the calm; motion sets the pace. One cinematic arc: stakes → ask → evidence → answers → urgency → the math → receipts. The centerpiece is the DecisionCockpit, a single viewport where all four model outputs sit beside the dollars-per-hour math. Weak retrieval results visibly degrade. Malformed LLM responses render an honest degraded state. Nothing hides. Every pixel serves either "do I trust this call?" or "can I defend this call?".
 
 ---
@@ -540,7 +540,7 @@ and receipts drawer.
 3. **Watch the loading narrator.** Three lines crossfade as the pipeline runs.
 4. **Read the Evidence panel first.** Three to five ranked cases. Point at the distances.
 5. **Move up to the DecisionCockpit.** Call out that both answer blocks and both urgency gauges are visible at the same time.
-6. **Stop at The Math.** Read the 10k/hour line. The reviewer should say "ship the ML one" before you do.
+6. **Stop at The Math.** Read the 10k/hour line. The viewer should say "ship the ML one" before you do.
 7. **Open the ReceiptsDrawer.** Show the labeling rule, the feature leakage admission, the verbatim prompt, the distance threshold.
 8. **Close on the recommendation.** "Ship ML as default. Reserve LLM for the tail."
 
@@ -550,7 +550,7 @@ and receipts drawer.
 
 ```bash
 git clone <this-repo>
-cd Week3-DecisionIntelligenceAssistant
+cd <repo-folder>
 cp .env.example .env
 # paste a fresh OpenAI API key into LLM_API_KEY in .env
 docker compose up --build
@@ -572,8 +572,5 @@ If the retrieval index hasn't been built, the backend build step does it on firs
 
 ## References
 
-- `code_review_guidelines_2.pdf` — what reviewers look for.
-- `AIE_Bootcamp_Coding_Guidelines_3.pdf` — naming, formatting, security, logging standards.
-- `Decision-Intelligence-Assistant (1).pdf` — the project brief itself.
-- `README.md` — user-facing setup.
-- `docs/architecture.md` — one-page block diagram.
+- `README.md` — user-facing setup and quickstart.
+- `docs/architecture.md` — one-page block diagram (if present).
